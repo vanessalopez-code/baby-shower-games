@@ -690,6 +690,17 @@ wss.on('connection', ws => {
         if (!game.gameState.currentItem) return;
         const itemId = game.gameState.currentItem.id;
         game.gameState.participants[name].guesses[itemId] = guess;
+
+        // Auto-end round when all players have guessed
+        if (game.gameSettings.timerMode === 'all-guessed') {
+          const allGuessed = Object.values(game.gameState.participants).every(
+            p => p.guesses[itemId] !== undefined
+          );
+          if (allGuessed) {
+            setTimeout(() => endRound(game, itemId), 300);
+            return;
+          }
+        }
       }
       broadcastToGame(ws.gameId, publicState(game));
     }

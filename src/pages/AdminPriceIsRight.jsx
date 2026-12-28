@@ -75,6 +75,8 @@ export default function AdminPriceIsRight() {
     });
   };
 
+  const guessedCount = participants.filter(p => p.hasGuessed).length;
+
   const handleImageFile = e => {
     const file = e.target.files[0];
     if (!file) return;
@@ -250,6 +252,10 @@ export default function AdminPriceIsRight() {
                   onClick={() => setTimerMode('manual')}
                   className={`flex-1 py-2.5 text-sm font-semibold transition border-l border-sage-light ${timerMode === 'manual' ? 'bg-sage text-white' : 'bg-canvas text-sage-mid hover:bg-sage-pale'}`}
                 >Manual</button>
+                <button
+                  onClick={() => setTimerMode('all-guessed')}
+                  className={`flex-1 py-2.5 text-sm font-semibold transition border-l border-sage-light ${timerMode === 'all-guessed' ? 'bg-sage text-white' : 'bg-canvas text-sage-mid hover:bg-sage-pale'}`}
+                >All Guessed</button>
               </div>
               {timerMode === 'auto' ? (
                 <div className="mt-3 flex items-center gap-3">
@@ -262,6 +268,8 @@ export default function AdminPriceIsRight() {
                   />
                   <span className="text-xs text-sage-mid">closes automatically</span>
                 </div>
+              ) : timerMode === 'all-guessed' ? (
+                <p className="mt-3 text-sm text-sage-mid">Round ends automatically once <strong className="text-wood">every player guesses</strong>. Use the override below if someone leaves early.</p>
               ) : (
                 <p className="mt-3 text-sm text-sage-mid">You'll click <strong className="text-wood">Close Guessing</strong> manually.</p>
               )}
@@ -294,14 +302,25 @@ export default function AdminPriceIsRight() {
                   <span className="px-3 py-1 bg-skyblue-pale text-skyblue border border-skyblue-light rounded-full text-xs font-semibold">
                     Item {currentItemIndex + 1} of {items.length}
                   </span>
-                  <span className="px-3 py-1 bg-wood-pale text-wood-mid border border-wood-light/40 rounded-full text-xs font-semibold">
-                    {participants.filter(p => p.hasGuessed).length}/{participants.length} guessed
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                    timerMode === 'all-guessed' && phase === 'active'
+                      ? guessedCount === participants.length
+                        ? 'bg-sage-pale text-sage border-sage-light'
+                        : 'bg-skyblue-pale text-skyblue border-skyblue-light'
+                      : 'bg-wood-pale text-wood-mid border-wood-light/40'
+                  }`}>
+                    {guessedCount}/{participants.length} guessed{timerMode === 'all-guessed' && phase === 'active' ? (guessedCount === participants.length ? ' ✓' : ' — waiting') : ''}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {phase === 'active' && timerMode === 'manual' && (
                     <button onClick={handleCloseGuessing} className="bg-wood-pale hover:bg-wood-light/30 text-wood-mid border border-wood-light/40 px-4 py-2 rounded-xl font-semibold text-sm transition">
                       ⏹ Close Guessing
+                    </button>
+                  )}
+                  {phase === 'active' && timerMode === 'all-guessed' && (
+                    <button onClick={handleCloseGuessing} className="bg-wood-pale hover:bg-wood-light/30 text-wood-mid border border-wood-light/40 px-4 py-2 rounded-xl font-semibold text-sm transition">
+                      ⏹ End Round Early (override)
                     </button>
                   )}
                   {(phase === 'results' || phase === 'leaderboard') && currentItemIndex + 1 < items.length && (

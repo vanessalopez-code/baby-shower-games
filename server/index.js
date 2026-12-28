@@ -32,6 +32,23 @@ if (existsSync(distPath)) {
 const server = createServer(app);
 const wss = new WebSocketServer({ server });
 
+// --- Shower config ---
+
+let showerConfig = { name: '', momName: '', dadName: '' };
+
+app.get('/admin/shower-config', (req, res) => {
+  res.json(showerConfig);
+});
+
+app.post('/admin/shower-config', (req, res) => {
+  const { name, momName, dadName } = req.body;
+  if (name !== undefined) showerConfig.name = name.trim();
+  if (momName !== undefined) showerConfig.momName = momName.trim();
+  if (dadName !== undefined) showerConfig.dadName = dadName.trim();
+  broadcastAll({ type: 'SHOWER', showerConfig });
+  res.json({ ok: true, showerConfig });
+});
+
 // --- Item Library (global, persists across games) ---
 
 let itemLibrary = []; // [{ id, name, price, imageUrl, savedAt }]
@@ -613,7 +630,7 @@ app.post('/admin/games/:gameId/reset', (req, res) => {
 
 wss.on('connection', ws => {
   ws.gameId = null;
-  ws.send(JSON.stringify(publicGamesList()));
+  ws.send(JSON.stringify({ ...publicGamesList(), showerConfig }));
 
   ws.on('message', raw => {
     let msg;

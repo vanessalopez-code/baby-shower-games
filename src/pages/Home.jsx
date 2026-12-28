@@ -5,7 +5,7 @@ import PlayerAvatar from '../components/PlayerAvatar';
 import AvatarPicker from '../components/AvatarPicker';
 
 export default function Home() {
-  const { playerName, joinGame, availableGames, avatar, setAvatar } = useGame();
+  const { playerName, joinGame, availableGames, avatar, setAvatar, showerConfig } = useGame();
   const [nameInput, setNameInput] = useState(playerName || '');
   const [joined, setJoined] = useState(!!playerName);
   const [showPicker, setShowPicker] = useState(false);
@@ -24,8 +24,12 @@ export default function Home() {
       <div className="w-full bg-sage px-4 py-6 text-center -mx-4 -mt-10 mb-8 shadow-sm"
            style={{ marginLeft: '-1rem', marginRight: '-1rem', paddingLeft: '1rem', paddingRight: '1rem', width: 'calc(100% + 2rem)' }}>
         <div className="text-4xl mb-2">👶</div>
-        <h1 className="text-2xl font-semibold text-white">Baby Shower Games</h1>
-        <p className="text-sage-light text-sm mt-1">Welcome to the party!</p>
+        <h1 className="text-2xl font-semibold text-white">Oh Baby!</h1>
+        {showerConfig.name ? (
+          <p className="text-sage-light text-sm mt-1">{showerConfig.name}</p>
+        ) : (
+          <p className="text-sage-light text-sm mt-1">Welcome to the party!</p>
+        )}
       </div>
 
       {!joined ? (

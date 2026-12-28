@@ -7,8 +7,9 @@ const WS_URL = isLocal ? `ws://${window.location.hostname}:3001` : `wss://${wind
 const API_URL = isLocal ? `http://${window.location.hostname}:3001` : '';
 
 export function GameProvider({ children }) {
-  const [state, setState] = useState(null);           // current joined game state
-  const [availableGames, setAvailableGames] = useState([]); // list of active games
+  const [state, setState] = useState(null);
+  const [availableGames, setAvailableGames] = useState([]);
+  const [showerConfig, setShowerConfig] = useState({ name: '', momName: '', dadName: '' });
   const [connected, setConnected] = useState(false);
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('babyShower_name') || '');
   const [avatar, setAvatarState] = useState(() => localStorage.getItem('babyShower_avatar') || '');
@@ -37,6 +38,9 @@ export function GameProvider({ children }) {
       const data = JSON.parse(e.data);
       if (data.type === 'GAMES') {
         setAvailableGames(data.games);
+        if (data.showerConfig) setShowerConfig(data.showerConfig);
+      } else if (data.type === 'SHOWER') {
+        setShowerConfig(data.showerConfig);
       } else if (data.type === 'STATE') {
         setState(data);
       } else if (data.type === 'ARCHIVED') {
@@ -96,7 +100,7 @@ export function GameProvider({ children }) {
   }, []);
 
   return (
-    <GameContext.Provider value={{ state, availableGames, connected, playerName, avatar, setAvatar, joinGame, joinGameRoom, submitGuess, submitAll, api, adminGet, API_URL }}>
+    <GameContext.Provider value={{ state, availableGames, showerConfig, connected, playerName, avatar, setAvatar, joinGame, joinGameRoom, submitGuess, submitAll, api, adminGet, API_URL }}>
       {children}
     </GameContext.Provider>
   );

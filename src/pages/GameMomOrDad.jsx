@@ -176,7 +176,7 @@ export default function GameMomOrDad() {
                   </span>
                   <span className={`flex-1 ${g.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>{g.name}</span>
                   {g.correct
-                    ? <span className="text-sage font-semibold">+100 pts ✓</span>
+                    ? <span className="text-sage font-semibold">+1 pt ✓</span>
                     : <span className="text-wood-light">0 pts</span>
                   }
                 </div>

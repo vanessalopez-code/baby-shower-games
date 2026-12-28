@@ -407,7 +407,7 @@ function endMoDRound(game, questionId) {
   Object.values(gameState.participants).forEach(p => {
     const guess = p.guesses[questionId];
     const correct = guess !== undefined && guess === question.answer;
-    const score = correct ? 100 : 0;
+    const score = correct ? 1 : 0;
     if (guess !== undefined) {
       guesses.push({ name: p.name, guess, correct, score });
     }

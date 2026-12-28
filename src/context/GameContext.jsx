@@ -15,12 +15,6 @@ export function GameProvider({ children }) {
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('babyShower_name') || '');
   const [avatar, setAvatarState] = useState(() => localStorage.getItem('babyShower_avatar') || '');
 
-  const setAvatar = useCallback((val) => {
-    localStorage.setItem('babyShower_avatar', val);
-    setAvatarState(val);
-    const name = localStorage.getItem('babyShower_name');
-    if (name) register(name, val);
-  }, [register]);
   const wsRef = useRef(null);
   const reconnectTimer = useRef(null);
   const currentGameIdRef = useRef(null);
@@ -74,6 +68,13 @@ export function GameProvider({ children }) {
   const register = useCallback((name, av) => {
     wsRef.current?.send(JSON.stringify({ type: 'REGISTER', name, avatar: av ?? localStorage.getItem('babyShower_avatar') ?? '' }));
   }, []);
+
+  const setAvatar = useCallback((val) => {
+    localStorage.setItem('babyShower_avatar', val);
+    setAvatarState(val);
+    const name = localStorage.getItem('babyShower_name');
+    if (name) register(name, val);
+  }, [register]);
 
   const joinGame = useCallback((name) => {
     localStorage.setItem('babyShower_name', name);

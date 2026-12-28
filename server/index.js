@@ -32,6 +32,14 @@ if (existsSync(distPath)) {
 const server = createServer(app);
 const wss = new WebSocketServer({ server });
 
+// --- Global player registry ---
+
+const players = new Map(); // name -> { name, avatar }
+
+function broadcastPlayers() {
+  broadcastAll({ type: 'PLAYERS', players: [...players.values()] });
+}
+
 // --- Shower config ---
 
 let showerConfig = { name: '', momName: '', dadName: '' };
@@ -630,11 +638,18 @@ app.post('/admin/games/:gameId/reset', (req, res) => {
 
 wss.on('connection', ws => {
   ws.gameId = null;
-  ws.send(JSON.stringify({ ...publicGamesList(), showerConfig }));
+  ws.send(JSON.stringify({ ...publicGamesList(), showerConfig, players: [...players.values()] }));
 
   ws.on('message', raw => {
     let msg;
     try { msg = JSON.parse(raw); } catch { return; }
+
+    if (msg.type === 'REGISTER') {
+      const { name, avatar } = msg;
+      if (!name?.trim()) return;
+      players.set(name, { name, avatar: avatar || '' });
+      broadcastPlayers();
+    }
 
     if (msg.type === 'JOIN') {
       const { name, gameId, avatar } = msg;

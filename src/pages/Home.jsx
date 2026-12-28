@@ -4,8 +4,9 @@ import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
 import AvatarPicker from '../components/AvatarPicker';
 
+
 export default function Home() {
-  const { playerName, joinGame, availableGames, avatar, setAvatar, showerConfig } = useGame();
+  const { playerName, joinGame, availableGames, avatar, setAvatar, showerConfig, allPlayers } = useGame();
   const [nameInput, setNameInput] = useState(playerName || '');
   const [joined, setJoined] = useState(!!playerName);
   const [showPicker, setShowPicker] = useState(false);
@@ -164,9 +165,30 @@ export default function Home() {
         })()}
       </div>
 
+      {/* Players */}
+      {allPlayers.length > 0 && (
+        <div className="w-full max-w-md mt-8">
+          <h2 className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">
+            Players ({allPlayers.length})
+          </h2>
+          <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-4">
+            <div className="flex flex-wrap gap-4">
+              {allPlayers.map(p => (
+                <div key={p.name} className="flex flex-col items-center gap-1.5 w-14">
+                  <PlayerAvatar avatar={p.avatar} size="lg" className={p.name === playerName ? 'ring-2 ring-sage ring-offset-1' : ''} />
+                  <span className={`text-xs text-center leading-tight w-full truncate ${p.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>
+                    {p.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       <button
         onClick={() => navigate('/admin')}
-        className="mt-12 text-xs text-wood-light hover:text-wood-mid transition"
+        className="mt-10 text-xs text-wood-light hover:text-wood-mid transition"
       >
         Admin ⚙️
       </button>

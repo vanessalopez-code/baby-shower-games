@@ -10,6 +10,7 @@ export function GameProvider({ children }) {
   const [state, setState] = useState(null);
   const [availableGames, setAvailableGames] = useState([]);
   const [showerConfig, setShowerConfig] = useState({ name: '', momName: '', dadName: '' });
+  const [allPlayers, setAllPlayers] = useState([]);
   const [connected, setConnected] = useState(false);
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('babyShower_name') || '');
   const [avatar, setAvatarState] = useState(() => localStorage.getItem('babyShower_avatar') || '');
@@ -17,7 +18,9 @@ export function GameProvider({ children }) {
   const setAvatar = useCallback((val) => {
     localStorage.setItem('babyShower_avatar', val);
     setAvatarState(val);
-  }, []);
+    const name = localStorage.getItem('babyShower_name');
+    if (name) register(name, val);
+  }, [register]);
   const wsRef = useRef(null);
   const reconnectTimer = useRef(null);
   const currentGameIdRef = useRef(null);
@@ -29,7 +32,9 @@ export function GameProvider({ children }) {
 
     ws.onopen = () => {
       setConnected(true);
-      // Re-join game if we had one
+      const name = localStorage.getItem('babyShower_name');
+      const av = localStorage.getItem('babyShower_avatar') ?? '';
+      if (name) ws.send(JSON.stringify({ type: 'REGISTER', name, avatar: av }));
       if (currentGameIdRef.current && playerName) {
         ws.send(JSON.stringify({ type: 'JOIN', name: playerName, gameId: currentGameIdRef.current }));
       }
@@ -39,8 +44,11 @@ export function GameProvider({ children }) {
       if (data.type === 'GAMES') {
         setAvailableGames(data.games);
         if (data.showerConfig) setShowerConfig(data.showerConfig);
+        if (data.players) setAllPlayers(data.players);
       } else if (data.type === 'SHOWER') {
         setShowerConfig(data.showerConfig);
+      } else if (data.type === 'PLAYERS') {
+        setAllPlayers(data.players);
       } else if (data.type === 'STATE') {
         setState(data);
       } else if (data.type === 'ARCHIVED') {
@@ -63,10 +71,15 @@ export function GameProvider({ children }) {
     };
   }, [connect]);
 
+  const register = useCallback((name, av) => {
+    wsRef.current?.send(JSON.stringify({ type: 'REGISTER', name, avatar: av ?? localStorage.getItem('babyShower_avatar') ?? '' }));
+  }, []);
+
   const joinGame = useCallback((name) => {
     localStorage.setItem('babyShower_name', name);
     setPlayerName(name);
-  }, []);
+    register(name);
+  }, [register]);
 
   const joinGameRoom = useCallback((gameId, name) => {
     const resolvedName = name || playerName;
@@ -100,7 +113,7 @@ export function GameProvider({ children }) {
   }, []);
 
   return (
-    <GameContext.Provider value={{ state, availableGames, showerConfig, connected, playerName, avatar, setAvatar, joinGame, joinGameRoom, submitGuess, submitAll, api, adminGet, API_URL }}>
+    <GameContext.Provider value={{ state, availableGames, showerConfig, allPlayers, connected, playerName, avatar, setAvatar, joinGame, joinGameRoom, submitGuess, submitAll, api, adminGet, API_URL }}>
       {children}
     </GameContext.Provider>
   );

@@ -64,6 +64,7 @@ export default function AdminMomOrDad() {
 
   const startRound = () => api(`/admin/games/${gameId}/start-round`, {});
   const endRound = () => api(`/admin/games/${gameId}/end-round`, {});
+  const endGame = () => api(`/admin/games/${gameId}/end-game`, {});
 
   const phase = gameState?.phase || 'lobby';
   const currentQ = gameState?.currentQuestion;
@@ -74,6 +75,7 @@ export default function AdminMomOrDad() {
   const canStart = phase === 'lobby' || phase === 'leaderboard';
   const nextIndex = currentQIndex + 1;
   const hasMoreQuestions = nextIndex < questions.length;
+  const allDone = canStart && questions.length > 0 && !hasMoreQuestions;
 
   return (
     <div className="min-h-screen bg-canvas pb-20">
@@ -143,8 +145,13 @@ export default function AdminMomOrDad() {
             )}
           </div>
 
-          {canStart && !hasMoreQuestions && questions.length > 0 && (
-            <p className="text-sm text-sage-mid text-center">All {questions.length} questions completed!</p>
+          {allDone && (
+            <button
+              onClick={endGame}
+              className="w-full bg-sage hover:bg-sage-mid text-white font-semibold py-3 rounded-full transition text-sm"
+            >
+              🏆 Show Final Results
+            </button>
           )}
           {questions.length === 0 && (
             <p className="text-sm text-sage-mid text-center">Add questions below to get started.</p>

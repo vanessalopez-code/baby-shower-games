@@ -440,6 +440,13 @@ app.post('/admin/games/:gameId/end-round', (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/admin/games/:gameId/end-game', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  game.gameState.phase = 'game-over';
+  broadcastToGame(game.id, publicState(game));
+  res.json({ ok: true });
+});
+
 app.post('/admin/games/:gameId/show-leaderboard', (req, res) => {
   const game = getGame(req, res); if (!game) return;
   game.gameState.phase = 'leaderboard';

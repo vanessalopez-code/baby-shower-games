@@ -69,7 +69,7 @@ export default function AdminMomOrDadList() {
     <div className="min-h-screen bg-canvas pb-16">
       <div className="bg-white shadow-sm px-4 py-3 flex items-center justify-between sticky top-0 z-10 border-b border-sage-light/30">
         <div>
-          <div className="font-semibold text-wood text-base">Mom or Dad?</div>
+          <div className="font-semibold text-wood text-base">Mommy or Daddy?</div>
           <div className="text-xs text-sage-mid">Admin — Games</div>
         </div>
         <div className="flex gap-3 items-center">

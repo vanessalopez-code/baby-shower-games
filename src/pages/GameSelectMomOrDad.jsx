@@ -28,7 +28,7 @@ export default function GameSelectMomOrDad() {
     <div className="min-h-screen bg-canvas flex flex-col">
       <div className="bg-sage px-4 py-6 text-center">
         <div className="text-3xl mb-1">👨‍👩‍👦</div>
-        <h1 className="text-xl font-semibold text-white">Mom or Dad?</h1>
+        <h1 className="text-xl font-semibold text-white">Mommy or Daddy?</h1>
         <p className="text-sage-light text-sm mt-1">Choose a game to join</p>
       </div>
 

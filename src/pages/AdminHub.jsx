@@ -46,7 +46,7 @@ export default function AdminHub() {
         >
           <div className="w-14 h-14 rounded-xl bg-sage-pale flex items-center justify-center text-3xl flex-shrink-0">👨‍👩‍👦</div>
           <div>
-            <div className="font-semibold text-wood text-lg">Mom or Dad?</div>
+            <div className="font-semibold text-wood text-lg">Mommy or Daddy?</div>
             <div className="text-sm text-sage-mid">Manage questions, run rounds, view scores</div>
           </div>
           <span className="ml-auto text-sage-mid">→</span>

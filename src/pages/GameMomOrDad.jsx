@@ -65,7 +65,7 @@ export default function GameMomOrDad() {
     return (
       <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4">
         <div className="text-5xl mb-4">👨‍👩‍👦</div>
-        <h1 className="text-2xl font-semibold text-wood mb-2">{gameState?.gameName || 'Mom or Dad?'}</h1>
+        <h1 className="text-2xl font-semibold text-wood mb-2">{gameState?.gameName || 'Mommy or Daddy?'}</h1>
         <p className="text-sage-mid text-center mb-6">Waiting for the host to start…</p>
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 px-6 py-4 w-full max-w-sm">
           <p className="text-sm text-sage-mid mb-3 text-center">{participants.length} player{participants.length !== 1 ? 's' : ''} joined</p>

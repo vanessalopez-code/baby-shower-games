@@ -53,6 +53,8 @@ function createGame(name, gameType = 'price-is-right') {
     gameSettings: { timerMode: 'auto', globalTimer: gameType === 'mom-or-dad' ? 30 : 60, maxPrice: 500 },
     // Mom or Dad fields
     questions: [],
+    // Baby Food fields
+    babyFoods: [], // [{ id, number, correctFlavor, fakeFlavors: [5], shuffledOptions }]
     gameState: {
       phase: 'lobby',
       participants: {},
@@ -87,6 +89,7 @@ function publicStatePIR(game) {
     participants: Object.values(participants).map(p => ({
       name: p.name,
       totalScore: p.totalScore,
+      avatar: p.avatar || '',
       hasGuessed: currentItem ? p.guesses[currentItem.id] !== undefined : false,
     })),
     currentItem: currentItem ? {
@@ -115,6 +118,7 @@ function publicStateMoD(game) {
     participants: Object.values(participants).map(p => ({
       name: p.name,
       totalScore: p.totalScore,
+      avatar: p.avatar || '',
       hasGuessed: currentQuestion ? p.guesses[currentQuestion.id] !== undefined : false,
     })),
     currentQuestion: currentQuestion ? {
@@ -132,7 +136,32 @@ function publicStateMoD(game) {
   };
 }
 
+function publicStateBabyFood(game) {
+  const { gameState, babyFoods } = game;
+  const { phase, participants } = gameState;
+  return {
+    type: 'STATE',
+    gameType: 'baby-food',
+    gameId: game.id,
+    gameName: game.name,
+    phase,
+    participants: Object.values(participants).map(p => ({
+      name: p.name,
+      totalScore: p.totalScore,
+      avatar: p.avatar || '',
+      submitted: p.submitted || false,
+    })),
+    foods: babyFoods.map(f => ({
+      id: f.id,
+      number: f.number,
+      options: f.shuffledOptions || [],
+      correctFlavor: phase === 'revealed' ? f.correctFlavor : undefined,
+    })),
+  };
+}
+
 function publicState(game) {
+  if (game.gameType === 'baby-food') return publicStateBabyFood(game);
   return game.gameType === 'mom-or-dad' ? publicStateMoD(game) : publicStatePIR(game);
 }
 
@@ -246,7 +275,7 @@ app.get('/admin/games', (req, res) => {
     createdAt: g.createdAt,
     phase: g.gameState.phase,
     participantCount: Object.keys(g.gameState.participants).length,
-    itemCount: g.gameType === 'mom-or-dad' ? g.questions.length : g.adminItems.length,
+    itemCount: g.gameType === 'mom-or-dad' ? g.questions.length : g.gameType === 'baby-food' ? g.babyFoods.length : g.adminItems.length,
   })));
 });
 
@@ -340,6 +369,53 @@ app.post('/admin/games/:gameId/questions', (req, res) => {
 app.delete('/admin/games/:gameId/questions/:questionId', (req, res) => {
   const game = getGame(req, res); if (!game) return;
   game.questions = game.questions.filter(q => q.id !== req.params.questionId);
+  res.json({ ok: true });
+});
+
+// --- Baby Food endpoints ---
+
+app.get('/admin/games/:gameId/baby-foods', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  res.json(game.babyFoods);
+});
+
+app.post('/admin/games/:gameId/baby-foods', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  const { correctFlavor, fakeFlavors } = req.body;
+  if (!correctFlavor?.trim() || !Array.isArray(fakeFlavors) || fakeFlavors.length !== 5) {
+    return res.status(400).json({ error: 'correctFlavor and 5 fakeFlavors required' });
+  }
+  const number = game.babyFoods.length + 1;
+  const food = { id: Date.now().toString(), number, correctFlavor: correctFlavor.trim(), fakeFlavors: fakeFlavors.map(f => f.trim()) };
+  game.babyFoods.push(food);
+  broadcastToGame(game.id, publicState(game));
+  res.json({ ok: true, food });
+});
+
+app.delete('/admin/games/:gameId/baby-foods/:foodId', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  game.babyFoods = game.babyFoods.filter(f => f.id !== req.params.foodId);
+  // Renumber
+  game.babyFoods.forEach((f, i) => { f.number = i + 1; });
+  broadcastToGame(game.id, publicState(game));
+  res.json({ ok: true });
+});
+
+app.post('/admin/games/:gameId/start-game', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  if (game.gameType !== 'baby-food') return res.status(400).json({ error: 'Only for baby-food games' });
+  if (game.babyFoods.length === 0) return res.status(400).json({ error: 'Add at least one food first' });
+  // Shuffle options for each food
+  game.babyFoods.forEach(f => {
+    const all = [f.correctFlavor, ...f.fakeFlavors];
+    for (let i = all.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [all[i], all[j]] = [all[j], all[i]];
+    }
+    f.shuffledOptions = all;
+  });
+  game.gameState.phase = 'active';
+  broadcastToGame(game.id, publicState(game));
   res.json({ ok: true });
 });
 
@@ -442,7 +518,24 @@ app.post('/admin/games/:gameId/end-round', (req, res) => {
 
 app.post('/admin/games/:gameId/end-game', (req, res) => {
   const game = getGame(req, res); if (!game) return;
-  game.gameState.phase = 'game-over';
+  if (game.gameType === 'baby-food') {
+    // Calculate scores from submitted guesses
+    game.babyFoods.forEach(f => {
+      Object.values(game.gameState.participants).forEach(p => {
+        const guess = (p.guesses || {})[f.id];
+        if (guess === f.correctFlavor) {
+          p.foodScores = p.foodScores || {};
+          p.foodScores[f.id] = 1;
+        }
+      });
+    });
+    Object.values(game.gameState.participants).forEach(p => {
+      p.totalScore = Object.values(p.foodScores || {}).reduce((a, b) => a + b, 0);
+    });
+    game.gameState.phase = 'revealed';
+  } else {
+    game.gameState.phase = 'game-over';
+  }
   broadcastToGame(game.id, publicState(game));
   res.json({ ok: true });
 });
@@ -499,6 +592,7 @@ app.post('/admin/games/:gameId/reset', (req, res) => {
   const game = getGame(req, res); if (!game) return;
   game.adminItems = [];
   game.questions = [];
+  game.babyFoods = [];
   game.gameState = {
     phase: 'lobby',
     participants: {},
@@ -526,14 +620,27 @@ wss.on('connection', ws => {
     try { msg = JSON.parse(raw); } catch { return; }
 
     if (msg.type === 'JOIN') {
-      const { name, gameId } = msg;
+      const { name, gameId, avatar } = msg;
       const game = games.get(gameId);
       if (!game || game.status !== 'active') return;
       ws.gameId = gameId;
       if (!game.gameState.participants[name]) {
-        game.gameState.participants[name] = { name, totalScore: 0, guesses: {}, itemScores: {} };
+        game.gameState.participants[name] = { name, totalScore: 0, guesses: {}, itemScores: {}, avatar: avatar || '' };
+      } else if (avatar) {
+        game.gameState.participants[name].avatar = avatar;
       }
       broadcastToGame(gameId, publicState(game));
+    }
+
+    if (msg.type === 'SUBMIT') {
+      const { name, guesses } = msg; // guesses: { [foodId]: flavorString }
+      const game = ws.gameId ? games.get(ws.gameId) : null;
+      if (!game || game.gameType !== 'baby-food' || game.gameState.phase !== 'active') return;
+      const participant = game.gameState.participants[name];
+      if (!participant) return;
+      participant.guesses = { ...(participant.guesses || {}), ...guesses };
+      participant.submitted = true;
+      broadcastToGame(ws.gameId, publicState(game));
     }
 
     if (msg.type === 'GUESS') {

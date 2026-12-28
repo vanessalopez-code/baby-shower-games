@@ -14,6 +14,10 @@ import GameSelectPriceIsRight from './pages/GameSelectPriceIsRight'
 import GamePriceIsRight from './pages/GamePriceIsRight'
 import GameSelectMomOrDad from './pages/GameSelectMomOrDad'
 import GameMomOrDad from './pages/GameMomOrDad'
+import AdminBabyFoodList from './pages/AdminBabyFoodList'
+import AdminBabyFood from './pages/AdminBabyFood'
+import GameSelectBabyFood from './pages/GameSelectBabyFood'
+import GameBabyFood from './pages/GameBabyFood'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -31,6 +35,10 @@ createRoot(document.getElementById('root')).render(
           <Route path="/game/price-is-right/:gameId" element={<GamePriceIsRight />} />
           <Route path="/game/mom-or-dad" element={<GameSelectMomOrDad />} />
           <Route path="/game/mom-or-dad/:gameId" element={<GameMomOrDad />} />
+          <Route path="/admin/baby-food" element={<AdminBabyFoodList />} />
+          <Route path="/admin/baby-food/:gameId" element={<AdminBabyFood />} />
+          <Route path="/game/baby-food" element={<GameSelectBabyFood />} />
+          <Route path="/game/baby-food/:gameId" element={<GameBabyFood />} />
         </Routes>
       </GameProvider>
     </BrowserRouter>

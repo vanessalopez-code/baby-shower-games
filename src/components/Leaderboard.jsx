@@ -1,3 +1,5 @@
+import PlayerAvatar from './PlayerAvatar';
+
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 export default function Leaderboard({ participants, playerName }) {
@@ -24,12 +26,13 @@ export default function Leaderboard({ participants, playerName }) {
                   : 'bg-canvas border border-sage-light/20'
               }`}
             >
-              <span className="text-xl w-8 text-center">{MEDALS[i] || `${i + 1}`}</span>
-              <span className="flex-1 font-semibold text-wood">
+              <span className="text-xl w-6 text-center flex-shrink-0">{MEDALS[i] || `${i + 1}`}</span>
+              <PlayerAvatar avatar={p.avatar} size="sm" />
+              <span className="flex-1 font-semibold text-wood min-w-0 truncate">
                 {p.name}{' '}
                 {p.name === playerName && <span className="text-xs text-skyblue font-normal">(you)</span>}
               </span>
-              <div className="text-right">
+              <div className="text-right flex-shrink-0">
                 <span className={`text-lg font-bold ${i === 0 ? 'text-wood-mid' : p.name === playerName ? 'text-skyblue' : 'text-sage'}`}>
                   {p.totalScore}
                 </span>

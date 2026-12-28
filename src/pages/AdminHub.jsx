@@ -51,6 +51,18 @@ export default function AdminHub() {
           </div>
           <span className="ml-auto text-sage-mid">→</span>
         </button>
+
+        <button
+          onClick={() => navigate('/admin/baby-food')}
+          className="w-full bg-white rounded-2xl shadow p-5 flex items-center gap-4 text-left hover:shadow-md hover:border-sage-mid border border-sage-light/30 transition"
+        >
+          <div className="w-14 h-14 rounded-xl bg-sage-pale flex items-center justify-center text-3xl flex-shrink-0">🍼</div>
+          <div>
+            <div className="font-semibold text-wood text-lg">Baby Food</div>
+            <div className="text-sm text-sage-mid">Add foods, start game, reveal answers</div>
+          </div>
+          <span className="ml-auto text-sage-mid">→</span>
+        </button>
       </div>
     </div>
   );

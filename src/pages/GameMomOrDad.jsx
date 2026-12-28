@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import PlayerAvatar from '../components/PlayerAvatar';
 
 export default function GameMomOrDad() {
   const { gameId } = useParams();
@@ -70,7 +71,8 @@ export default function GameMomOrDad() {
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 px-6 py-4 w-full max-w-sm">
           <p className="text-sm text-sage-mid mb-3 text-center">{participants.length} player{participants.length !== 1 ? 's' : ''} joined</p>
           {participants.map(p => (
-            <div key={p.name} className={`text-sm py-1 ${p.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>
+            <div key={p.name} className={`flex items-center gap-2 py-1 text-sm ${p.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>
+              <PlayerAvatar avatar={p.avatar} size="sm" />
               {p.name === playerName ? '→ ' : ''}{p.name}
             </div>
           ))}
@@ -174,9 +176,10 @@ export default function GameMomOrDad() {
           <div className="space-y-3">
             {sortedPlayers.map((p, i) => (
               <div key={p.name} className="flex items-center gap-3">
-                <span className={`text-base w-6 text-center ${i === 0 ? 'text-xl' : 'text-sm text-sage-mid font-bold'}`}>
+                <span className={`text-base w-6 text-center flex-shrink-0 ${i === 0 ? 'text-xl' : 'text-sm text-sage-mid font-bold'}`}>
                   {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}
                 </span>
+                <PlayerAvatar avatar={p.avatar} size="sm" />
                 <span className={`flex-1 ${p.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>{p.name}</span>
                 <span className="font-semibold text-sage text-sm">{p.totalScore}{totalQuestions > 0 ? ` / ${totalQuestions}` : ''}</span>
               </div>
@@ -239,7 +242,8 @@ export default function GameMomOrDad() {
           <div className="space-y-2">
             {sortedPlayers.map((p, i) => (
               <div key={p.name} className="flex items-center gap-3">
-                <span className="text-sm font-bold text-sage-mid w-5">{i + 1}</span>
+                <span className="text-sm font-bold text-sage-mid w-5 flex-shrink-0">{i + 1}</span>
+                <PlayerAvatar avatar={p.avatar} size="sm" />
                 <span className={`flex-1 text-sm ${p.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>{p.name}</span>
                 <span className="font-semibold text-sage text-sm">{p.totalScore} pts</span>
               </div>

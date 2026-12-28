@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import PlayerAvatar from '../components/PlayerAvatar';
+import AvatarPicker from '../components/AvatarPicker';
 
 export default function Home() {
-  const { playerName, joinGame, availableGames } = useGame();
+  const { playerName, joinGame, availableGames, avatar, setAvatar } = useGame();
   const [nameInput, setNameInput] = useState(playerName || '');
   const [joined, setJoined] = useState(!!playerName);
+  const [showPicker, setShowPicker] = useState(false);
   const navigate = useNavigate();
 
   const handleJoin = e => {
@@ -44,11 +47,31 @@ export default function Home() {
           </button>
         </form>
       ) : (
-        <div className="bg-white rounded-2xl shadow px-6 py-3 mb-8 border border-sage-light/30">
-          <span className="text-wood font-semibold">Playing as </span>
-          <span className="text-sage font-bold">{playerName}</span>
-          &nbsp;
-          <button onClick={() => setJoined(false)} className="text-xs text-wood-light underline ml-1">change</button>
+        <div className="bg-white rounded-2xl shadow px-4 py-3 mb-8 border border-sage-light/30 w-full max-w-sm">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setShowPicker(p => !p)} className="focus:outline-none">
+              <PlayerAvatar avatar={avatar} size="md" />
+            </button>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs text-wood-light">Playing as</div>
+              <div className="text-wood font-bold truncate">{playerName}</div>
+            </div>
+            <div className="flex gap-2 items-center">
+              <button
+                onClick={() => setShowPicker(p => !p)}
+                className="text-xs text-sage hover:text-sage-mid font-medium transition"
+              >
+                {avatar ? 'edit' : '+ photo'}
+              </button>
+              <button onClick={() => setJoined(false)} className="text-xs text-wood-light underline">change</button>
+            </div>
+          </div>
+          {showPicker && (
+            <AvatarPicker
+              avatar={avatar}
+              onChange={val => { setAvatar(val); setShowPicker(false); }}
+            />
+          )}
         </div>
       )}
 
@@ -101,6 +124,33 @@ export default function Home() {
                     )}
                     <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
                       {modGames.length} game{modGames.length !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </button>
+          );
+        })()}
+
+        {/* Baby Food */}
+        {(() => {
+          const bfGames = availableGames.filter(g => g.gameType === 'baby-food');
+          return (
+            <button
+              onClick={() => joined && navigate('/game/baby-food')}
+              className={`w-full bg-white rounded-2xl shadow p-4 flex items-center gap-4 text-left transition border border-sage-light/30 ${!joined ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:border-sage-mid cursor-pointer'}`}
+            >
+              <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center text-2xl flex-shrink-0">🍼</div>
+              <div>
+                <div className="font-semibold text-wood text-base">Baby Food</div>
+                <div className="text-sm text-sage-mid">Guess the baby food</div>
+                {bfGames.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {bfGames.some(g => g.phase === 'active') && (
+                      <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light">🟢 Live now</span>
+                    )}
+                    <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
+                      {bfGames.length} game{bfGames.length !== 1 ? 's' : ''}
                     </span>
                   </div>
                 )}

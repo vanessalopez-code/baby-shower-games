@@ -11,6 +11,12 @@ export function GameProvider({ children }) {
   const [availableGames, setAvailableGames] = useState([]); // list of active games
   const [connected, setConnected] = useState(false);
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('babyShower_name') || '');
+  const [avatar, setAvatarState] = useState(() => localStorage.getItem('babyShower_avatar') || '');
+
+  const setAvatar = useCallback((val) => {
+    localStorage.setItem('babyShower_avatar', val);
+    setAvatarState(val);
+  }, []);
   const wsRef = useRef(null);
   const reconnectTimer = useRef(null);
   const currentGameIdRef = useRef(null);
@@ -61,11 +67,16 @@ export function GameProvider({ children }) {
   const joinGameRoom = useCallback((gameId, name) => {
     const resolvedName = name || playerName;
     currentGameIdRef.current = gameId;
-    wsRef.current?.send(JSON.stringify({ type: 'JOIN', name: resolvedName, gameId }));
+    const av = localStorage.getItem('babyShower_avatar') || '';
+    wsRef.current?.send(JSON.stringify({ type: 'JOIN', name: resolvedName, gameId, avatar: av }));
   }, [playerName]);
 
   const submitGuess = useCallback((guess) => {
     wsRef.current?.send(JSON.stringify({ type: 'GUESS', name: playerName, guess }));
+  }, [playerName]);
+
+  const submitAll = useCallback((guesses) => {
+    wsRef.current?.send(JSON.stringify({ type: 'SUBMIT', name: playerName, guesses }));
   }, [playerName]);
 
   const api = useCallback(async (path, body, method = 'POST') => {
@@ -85,7 +96,7 @@ export function GameProvider({ children }) {
   }, []);
 
   return (
-    <GameContext.Provider value={{ state, availableGames, connected, playerName, joinGame, joinGameRoom, submitGuess, api, adminGet, API_URL }}>
+    <GameContext.Provider value={{ state, availableGames, connected, playerName, avatar, setAvatar, joinGame, joinGameRoom, submitGuess, submitAll, api, adminGet, API_URL }}>
       {children}
     </GameContext.Provider>
   );

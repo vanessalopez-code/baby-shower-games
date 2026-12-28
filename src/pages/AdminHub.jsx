@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import PlayerAvatar from '../components/PlayerAvatar';
 
 export default function AdminHub() {
   const navigate = useNavigate();
-  const { api, adminGet, showerConfig } = useGame();
-
+  const { api, adminGet, showerConfig, allPlayers, API_URL } = useGame();
   const [showerName, setShowerName] = useState('');
   const [momName, setMomName] = useState('');
   const [dadName, setDadName] = useState('');
@@ -26,6 +26,14 @@ export default function AdminHub() {
     await api('/admin/shower-config', { name: showerName, momName, dadName });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
+  };
+
+  const removePlayer = async (name) => {
+    const secret = sessionStorage.getItem('adminSecret') || '';
+    await fetch(`${API_URL}/admin/players/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-secret': secret },
+    });
   };
 
   const logout = () => {
@@ -88,6 +96,29 @@ export default function AdminHub() {
               {saved ? '✓ Saved!' : 'Save Shower Details'}
             </button>
           </form>
+        </div>
+
+        {/* Players */}
+        <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+          <div className="px-5 py-3 border-b border-sage-light/20 flex items-center justify-between">
+            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide">👥 Players ({allPlayers.length})</div>
+          </div>
+          {allPlayers.length === 0 ? (
+            <div className="px-5 py-6 text-center text-sage-mid text-sm">No players have joined yet.</div>
+          ) : (
+            <div className="divide-y divide-sage-light/20">
+              {allPlayers.map(p => (
+                <div key={p.name} className="flex items-center gap-3 px-4 py-3">
+                  <PlayerAvatar avatar={p.avatar} size="sm" />
+                  <span className="flex-1 text-sm font-medium text-wood truncate">{p.name}</span>
+                  <button
+                    onClick={() => removePlayer(p.name)}
+                    className="text-xs text-red-300 hover:text-red-500 border border-red-200 hover:border-red-400 px-2.5 py-1 rounded-full transition"
+                  >Remove</button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Games */}

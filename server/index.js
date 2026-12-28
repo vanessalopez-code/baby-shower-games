@@ -57,6 +57,18 @@ app.post('/admin/shower-config', (req, res) => {
   res.json({ ok: true, showerConfig });
 });
 
+app.get('/admin/players', (req, res) => {
+  res.json([...players.values()]);
+});
+
+app.delete('/admin/players/:name', (req, res) => {
+  const name = decodeURIComponent(req.params.name);
+  if (!players.has(name)) return res.status(404).json({ error: 'Player not found' });
+  players.delete(name);
+  broadcastPlayers();
+  res.json({ ok: true });
+});
+
 // --- Item Library (global, persists across games) ---
 
 let itemLibrary = []; // [{ id, name, price, imageUrl, savedAt }]

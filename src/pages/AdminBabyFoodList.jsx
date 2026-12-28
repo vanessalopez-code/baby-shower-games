@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 
@@ -8,84 +8,197 @@ export default function AdminBabyFoodList() {
   const [games, setGames] = useState([]);
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  if (sessionStorage.getItem('adminAuthed') !== 'yes') return <Navigate to="/admin" replace />;
+  if (sessionStorage.getItem('adminAuthed') !== 'yes') {
+    return <Navigate to="/admin" replace />;
+  }
 
-  const load = async () => {
-    const data = await adminGet('/admin/games');
-    setGames((data || []).filter(g => g.gameType === 'baby-food' && g.status !== 'archived'));
-  };
+  const fetchGames = useCallback(async () => {
+    try {
+      const data = await adminGet('/admin/games');
+      setGames(Array.isArray(data) ? data.filter(g => g.gameType === 'baby-food') : []);
+    } finally {
+      setLoading(false);
+    }
+  }, [adminGet]);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { fetchGames(); }, [fetchGames]);
 
-  const createGame = async e => {
+  const handleCreate = async e => {
     e.preventDefault();
     if (!newName.trim()) return;
     setCreating(true);
-    await api('/admin/games', { name: newName.trim(), gameType: 'baby-food' });
-    setNewName('');
-    await load();
+    const res = await api('/admin/games', { name: newName.trim(), gameType: 'baby-food' });
     setCreating(false);
+    if (res.ok) {
+      setNewName('');
+      setShowCreate(false);
+      navigate(`/admin/baby-food/${res.game.id}`);
+    }
   };
 
-  const archiveGame = async id => {
-    await api(`/admin/games/${id}/archive`);
-    await load();
+  const handleArchive = async (gameId) => {
+    if (!confirm('Archive this game? Players won\'t be able to join it.')) return;
+    await api(`/admin/games/${gameId}/archive`, {});
+    fetchGames();
+  };
+
+  const handleUnarchive = async (gameId) => {
+    await api(`/admin/games/${gameId}/unarchive`, {});
+    fetchGames();
+  };
+
+  const logout = () => {
+    sessionStorage.removeItem('adminAuthed');
+    navigate('/');
+  };
+
+  const activeGames = games.filter(g => g.status === 'active');
+  const archivedGames = games.filter(g => g.status === 'archived');
+
+  const phaseLabel = phase => {
+    if (phase === 'lobby') return { label: 'Lobby', cls: 'bg-wood-pale text-wood-mid border-wood-light/40' };
+    if (phase === 'active') return { label: '🟢 Live', cls: 'bg-sage-pale text-sage border-sage-light' };
+    if (phase === 'revealed') return { label: 'Revealed', cls: 'bg-skyblue-pale text-skyblue border-skyblue-light' };
+    return { label: phase, cls: 'bg-canvas text-sage-mid border-sage-light/30' };
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen bg-canvas pb-16">
       <div className="bg-white shadow-sm px-4 py-3 flex items-center justify-between sticky top-0 z-10 border-b border-sage-light/30">
         <div>
-          <div className="font-semibold text-wood text-base">Baby Food Games</div>
-          <div className="text-xs text-sage-mid">Admin</div>
+          <div className="font-semibold text-wood text-base">Baby Food</div>
+          <div className="text-xs text-sage-mid">Admin — Games</div>
         </div>
-        <button onClick={() => navigate('/admin/hub')} className="text-sm text-wood-light hover:text-wood-mid transition">← Hub</button>
+        <div className="flex gap-3 items-center">
+          <button onClick={() => navigate('/admin/hub')} className="text-sm text-wood-light hover:text-wood-mid transition">← Admin</button>
+          <button onClick={logout} className="text-sm text-red-400 hover:text-red-500 transition">Logout</button>
+        </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 pt-6 space-y-4">
-        <form onSubmit={createGame} className="bg-white rounded-2xl shadow p-4 border border-sage-light/30 flex gap-2">
-          <input
-            value={newName}
-            onChange={e => setNewName(e.target.value)}
-            placeholder="New game name…"
-            className="flex-1 bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
-          />
-          <button
-            type="submit"
-            disabled={creating}
-            className="bg-sage hover:bg-sage-mid text-white text-sm font-semibold px-4 py-2 rounded-xl transition"
-          >
-            Create
-          </button>
-        </form>
+      <div className="max-w-2xl mx-auto px-4 pt-5 space-y-5">
 
-        {games.length === 0 && (
-          <div className="text-center text-sage-mid py-10 text-sm">No games yet. Create one above.</div>
+        {/* Create game */}
+        {!showCreate ? (
+          <button
+            onClick={() => setShowCreate(true)}
+            className="w-full bg-sage hover:bg-sage-mid text-white font-semibold py-4 rounded-2xl text-base transition flex items-center justify-center gap-2"
+          >
+            <span className="text-xl">+</span> Create New Game
+          </button>
+        ) : (
+          <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+            <div className="bg-sage px-5 py-3">
+              <h2 className="text-white font-semibold text-base">New Game</h2>
+            </div>
+            <form onSubmit={handleCreate} className="p-5 space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Game Name</label>
+                <input
+                  value={newName}
+                  onChange={e => setNewName(e.target.value)}
+                  placeholder="e.g. Baby Shower 2026"
+                  autoFocus
+                  className="w-full bg-sage-pale border border-sage-light rounded-xl px-4 py-3 text-wood placeholder-sage-mid focus:outline-none focus:ring-2 focus:ring-sage-light"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={creating || !newName.trim()}
+                  className="flex-1 bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3 rounded-full transition"
+                >
+                  {creating ? 'Creating…' : 'Create & Set Up'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setShowCreate(false); setNewName(''); }}
+                  className="px-5 py-3 rounded-full border border-sage-light text-sage-mid hover:bg-canvas transition"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
         )}
 
-        {games.map(g => (
-          <div key={g.id} className="bg-white rounded-2xl shadow p-4 border border-sage-light/30 flex items-center gap-3">
-            <div className="flex-1">
-              <div className="font-semibold text-wood">{g.name}</div>
-              <div className="text-xs text-sage-mid mt-0.5">
-                {g.itemCount} food{g.itemCount !== 1 ? 's' : ''} · {g.participantCount} player{g.participantCount !== 1 ? 's' : ''} · <span className="capitalize">{g.phase}</span>
-              </div>
+        {/* Active games */}
+        <div>
+          <h2 className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Active Games</h2>
+          {loading ? (
+            <div className="text-center py-10 text-sage-mid text-sm">Loading…</div>
+          ) : activeGames.length === 0 ? (
+            <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-8 text-center">
+              <div className="text-3xl mb-2">🍼</div>
+              <p className="text-wood font-semibold mb-1">No active games</p>
+              <p className="text-sage-mid text-sm">Create one above to get started.</p>
             </div>
-            <button
-              onClick={() => navigate(`/admin/baby-food/${g.id}`)}
-              className="bg-sage hover:bg-sage-mid text-white text-sm font-semibold px-4 py-2 rounded-xl transition"
-            >
-              Manage
-            </button>
-            <button
-              onClick={() => archiveGame(g.id)}
-              className="text-xs text-wood-light hover:text-red-400 transition"
-            >
-              Archive
-            </button>
+          ) : (
+            <div className="space-y-3">
+              {activeGames.map(g => {
+                const { label, cls } = phaseLabel(g.phase);
+                return (
+                  <div key={g.id} className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+                    <div className="p-4 flex items-start gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-wood text-base truncate">{g.name}</div>
+                        <div className="flex flex-wrap gap-2 mt-1.5">
+                          <span className={`text-xs px-2 py-0.5 rounded-full border font-semibold ${cls}`}>{label}</span>
+                          <span className="text-xs px-2 py-0.5 rounded-full border border-sage-light/30 text-sage-mid">
+                            {g.itemCount} food{g.itemCount !== 1 ? 's' : ''}
+                          </span>
+                          <span className="text-xs px-2 py-0.5 rounded-full border border-sage-light/30 text-sage-mid">
+                            {g.participantCount} player{g.participantCount !== 1 ? 's' : ''}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex border-t border-sage-light/20">
+                      <button
+                        onClick={() => navigate(`/admin/baby-food/${g.id}`)}
+                        className="flex-1 py-2.5 text-sm font-semibold text-sage hover:bg-sage-pale transition text-center"
+                      >
+                        Manage →
+                      </button>
+                      <button
+                        onClick={() => handleArchive(g.id)}
+                        className="px-4 py-2.5 text-sm text-wood-light hover:text-red-400 hover:bg-red-50 border-l border-sage-light/20 transition"
+                      >
+                        Archive
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Archived games */}
+        {archivedGames.length > 0 && (
+          <div>
+            <h2 className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Archived</h2>
+            <div className="space-y-2">
+              {archivedGames.map(g => (
+                <div key={g.id} className="bg-white rounded-2xl border border-sage-light/20 p-4 flex items-center gap-3 opacity-60">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-wood text-sm truncate">{g.name}</div>
+                    <div className="text-xs text-sage-mid">{g.itemCount} foods · {g.participantCount} players</div>
+                  </div>
+                  <button
+                    onClick={() => handleUnarchive(g.id)}
+                    className="text-xs text-sage border border-sage-light px-3 py-1.5 rounded-full hover:bg-sage-pale transition shrink-0"
+                  >
+                    Restore
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
-        ))}
+        )}
+
       </div>
     </div>
   );

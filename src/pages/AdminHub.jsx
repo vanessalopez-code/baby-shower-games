@@ -98,29 +98,6 @@ export default function AdminHub() {
           </form>
         </div>
 
-        {/* Players */}
-        <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
-          <div className="px-5 py-3 border-b border-sage-light/20 flex items-center justify-between">
-            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide">👥 Players ({allPlayers.length})</div>
-          </div>
-          {allPlayers.length === 0 ? (
-            <div className="px-5 py-6 text-center text-sage-mid text-sm">No players have joined yet.</div>
-          ) : (
-            <div className="divide-y divide-sage-light/20">
-              {allPlayers.map(p => (
-                <div key={p.name} className="flex items-center gap-3 px-4 py-3">
-                  <PlayerAvatar avatar={p.avatar} size="sm" />
-                  <span className="flex-1 text-sm font-medium text-wood truncate">{p.name}</span>
-                  <button
-                    onClick={() => removePlayer(p.name)}
-                    className="text-xs text-red-300 hover:text-red-500 border border-red-200 hover:border-red-400 px-2.5 py-1 rounded-full transition"
-                  >Remove</button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
         {/* Games */}
         <div>
           <h2 className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-4">Games</h2>
@@ -163,6 +140,30 @@ export default function AdminHub() {
             </button>
           </div>
         </div>
+
+        {/* Players */}
+        <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+          <div className="px-5 py-3 border-b border-sage-light/20">
+            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide">👥 Players ({allPlayers.length})</div>
+          </div>
+          {allPlayers.length === 0 ? (
+            <div className="px-5 py-6 text-center text-sage-mid text-sm">No players have joined yet.</div>
+          ) : (
+            <div className="divide-y divide-sage-light/20">
+              {allPlayers.map(p => (
+                <div key={p.name} className="flex items-center gap-3 px-4 py-3">
+                  <PlayerAvatar avatar={p.avatar} size="sm" />
+                  <span className="flex-1 text-sm font-medium text-wood truncate">{p.name}</span>
+                  <button
+                    onClick={() => removePlayer(p.name)}
+                    className="text-xs text-red-300 hover:text-red-500 border border-red-200 hover:border-red-400 px-2.5 py-1 rounded-full transition"
+                  >Remove</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
       </div>
     </div>
   );

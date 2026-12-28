@@ -151,18 +151,69 @@ export default function GameMomOrDad() {
   // --- Leaderboard / Reveal ---
   if (phase === 'leaderboard') {
     const lastResult = questionResults[questionResults.length - 1];
+    const isGameOver = totalQuestions > 0 && currentQIndex + 1 >= totalQuestions;
+    const winner = sortedPlayers[0];
+    const isWinner = winner?.name === playerName;
+
+    // Final winner screen after last question
+    if (isGameOver) {
+      return (
+        <div className="min-h-screen bg-canvas px-4 py-10 flex flex-col items-center">
+          <div className="text-center mb-6">
+            <div className="text-6xl mb-3">🏆</div>
+            <h1 className="text-2xl font-bold text-wood">Game Over!</h1>
+            <p className="text-sage-mid mt-1">{gameState?.gameName}</p>
+          </div>
+
+          {/* Winner spotlight */}
+          {winner && (
+            <div className="w-full max-w-sm mb-6">
+              <div className={`rounded-2xl shadow-lg p-6 text-center border-2 ${isWinner ? 'bg-sage text-white border-sage-mid' : 'bg-white border-sage-light'}`}>
+                <div className="text-4xl mb-2">👑</div>
+                <div className={`text-2xl font-bold mb-1 ${isWinner ? 'text-white' : 'text-wood'}`}>{winner.name}</div>
+                <div className={`text-lg font-semibold ${isWinner ? 'text-sage-light' : 'text-sage'}`}>
+                  {winner.totalScore} / {totalQuestions} correct
+                </div>
+                {isWinner && <div className="text-white/80 text-sm mt-2">That's you! 🎉</div>}
+              </div>
+            </div>
+          )}
+
+          {/* Final standings */}
+          <div className="w-full max-w-sm bg-white rounded-2xl shadow border border-sage-light/30 p-5">
+            <div className="text-xs font-semibold text-sage-mid uppercase tracking-wide mb-3">Final Standings</div>
+            <div className="space-y-3">
+              {sortedPlayers.map((p, i) => (
+                <div key={p.name} className="flex items-center gap-3">
+                  <span className={`text-base w-6 text-center ${i === 0 ? 'text-xl' : 'text-sm text-sage-mid font-bold'}`}>
+                    {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}
+                  </span>
+                  <span className={`flex-1 ${p.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>{p.name}</span>
+                  <span className="font-semibold text-sage text-sm">{p.totalScore} / {totalQuestions}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button onClick={() => navigate('/')} className="mt-8 text-sm text-wood-light hover:text-wood-mid transition">← Back to Home</button>
+        </div>
+      );
+    }
 
     return (
       <div className="min-h-screen bg-canvas px-4 py-6 space-y-5">
         <div className="text-center">
           <div className="text-3xl mb-1">🎉</div>
           <h2 className="text-xl font-semibold text-wood">{gameState?.gameName}</h2>
+          {totalQuestions > 0 && (
+            <p className="text-xs text-sage-mid mt-1">Question {currentQIndex + 1} of {totalQuestions}</p>
+          )}
         </div>
 
         {/* Last question result */}
         {lastResult && (
           <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-5 space-y-3">
-            <div className="text-xs font-semibold text-sage-mid uppercase tracking-wide">Last Question</div>
+            <div className="text-xs font-semibold text-sage-mid uppercase tracking-wide">Answer</div>
             <p className="font-semibold text-wood">{lastResult.text}</p>
             <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-lg ${lastResult.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
               {lastResult.answer === 'mom' ? '👩 Mom' : '👨 Dad'}

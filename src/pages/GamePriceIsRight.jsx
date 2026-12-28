@@ -8,6 +8,9 @@ export default function GamePriceIsRight() {
   const { state, playerName, joinGameRoom, submitGuess } = useGame();
   const navigate = useNavigate();
 
+  // Only use state from this specific game — declared early so hooks below can reference it
+  const gameState = state?.gameId === gameId ? state : null;
+
   // Join this specific game room on mount
   useEffect(() => {
     if (playerName && gameId) {
@@ -78,8 +81,6 @@ export default function GamePriceIsRight() {
     );
   }
 
-  // Only use state from this specific game
-  const gameState = state?.gameId === gameId ? state : null;
   const gameName = gameState?.gameName;
   const phase = gameState?.phase;
 

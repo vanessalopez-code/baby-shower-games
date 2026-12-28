@@ -40,22 +40,31 @@ let itemLibrary = []; // [{ id, name, price, imageUrl, savedAt }]
 
 const games = new Map(); // gameId -> gameData
 
-function createGame(name) {
+function createGame(name, gameType = 'price-is-right') {
   const id = Date.now().toString();
   const game = {
     id,
     name,
     status: 'active',
     createdAt: Date.now(),
+    gameType,
+    // Price Is Right fields
     adminItems: [],
-    gameSettings: { timerMode: 'auto', globalTimer: 60, maxPrice: 500 },
+    gameSettings: { timerMode: 'auto', globalTimer: gameType === 'mom-or-dad' ? 30 : 60, maxPrice: 500 },
+    // Mom or Dad fields
+    questions: [],
     gameState: {
       phase: 'lobby',
       participants: {},
+      // PIR fields
       currentItem: null,
       items: [],
       currentItemIndex: -1,
       itemResults: [],
+      // MoD fields
+      currentQuestion: null,
+      currentQuestionIndex: -1,
+      questionResults: [],
     },
   };
   games.set(id, game);
@@ -66,11 +75,12 @@ function syncItems(game) {
   game.gameState.items = game.adminItems.map(({ id, name, imageUrl }) => ({ id, name, imageUrl }));
 }
 
-function publicState(game) {
+function publicStatePIR(game) {
   const { gameState, gameSettings } = game;
   const { participants, phase, currentItem, currentItemIndex, items, itemResults } = gameState;
   return {
     type: 'STATE',
+    gameType: 'price-is-right',
     gameId: game.id,
     gameName: game.name,
     phase,
@@ -93,6 +103,39 @@ function publicState(game) {
   };
 }
 
+function publicStateMoD(game) {
+  const { gameState, gameSettings } = game;
+  const { participants, phase, currentQuestion, currentQuestionIndex, questionResults } = gameState;
+  return {
+    type: 'STATE',
+    gameType: 'mom-or-dad',
+    gameId: game.id,
+    gameName: game.name,
+    phase,
+    participants: Object.values(participants).map(p => ({
+      name: p.name,
+      totalScore: p.totalScore,
+      hasGuessed: currentQuestion ? p.guesses[currentQuestion.id] !== undefined : false,
+    })),
+    currentQuestion: currentQuestion ? {
+      id: currentQuestion.id,
+      text: currentQuestion.text,
+      timer: currentQuestion.timer,
+      endTime: currentQuestion.endTime,
+      // Only reveal answer after active phase
+      answer: phase !== 'active' ? currentQuestion.answer : undefined,
+    } : null,
+    currentQuestionIndex,
+    totalQuestions: game.questions.length,
+    questionResults,
+    gameSettings,
+  };
+}
+
+function publicState(game) {
+  return game.gameType === 'mom-or-dad' ? publicStateMoD(game) : publicStatePIR(game);
+}
+
 function publicGamesList() {
   return {
     type: 'GAMES',
@@ -101,6 +144,7 @@ function publicGamesList() {
       .map(g => ({
         id: g.id,
         name: g.name,
+        gameType: g.gameType,
         phase: g.gameState.phase,
         participantCount: Object.keys(g.gameState.participants).length,
       })),
@@ -197,20 +241,21 @@ app.get('/admin/games', (req, res) => {
   res.json([...games.values()].map(g => ({
     id: g.id,
     name: g.name,
+    gameType: g.gameType,
     status: g.status,
     createdAt: g.createdAt,
     phase: g.gameState.phase,
     participantCount: Object.keys(g.gameState.participants).length,
-    itemCount: g.adminItems.length,
+    itemCount: g.gameType === 'mom-or-dad' ? g.questions.length : g.adminItems.length,
   })));
 });
 
 app.post('/admin/games', (req, res) => {
-  const { name } = req.body;
+  const { name, gameType } = req.body;
   if (!name?.trim()) return res.status(400).json({ error: 'Name required' });
-  const game = createGame(name.trim());
+  const game = createGame(name.trim(), gameType || 'price-is-right');
   broadcastAll(publicGamesList());
-  res.json({ ok: true, game: { id: game.id, name: game.name } });
+  res.json({ ok: true, game: { id: game.id, name: game.name, gameType: game.gameType } });
 });
 
 app.post('/admin/games/:gameId/archive', (req, res) => {
@@ -274,8 +319,36 @@ app.post('/admin/games/:gameId/reorder-items', (req, res) => {
   res.json({ ok: true });
 });
 
+// --- Mom or Dad questions endpoints ---
+
+app.get('/admin/games/:gameId/questions', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  res.json(game.questions);
+});
+
+app.post('/admin/games/:gameId/questions', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  const { text, answer } = req.body;
+  if (!text?.trim() || !['mom', 'dad'].includes(answer)) {
+    return res.status(400).json({ error: 'text and answer (mom|dad) required' });
+  }
+  const question = { id: Date.now().toString(), text: text.trim(), answer };
+  game.questions.push(question);
+  res.json({ ok: true, question });
+});
+
+app.delete('/admin/games/:gameId/questions/:questionId', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  game.questions = game.questions.filter(q => q.id !== req.params.questionId);
+  res.json({ ok: true });
+});
+
+// --- Round controls (dispatches by gameType) ---
+
 app.post('/admin/games/:gameId/start-round', (req, res) => {
   const game = getGame(req, res); if (!game) return;
+  if (game.gameType === 'mom-or-dad') return startMoDRound(game, res);
+
   const { gameState, adminItems, gameSettings } = game;
   const nextIndex = gameState.currentItemIndex + 1;
   if (nextIndex >= adminItems.length) return res.status(400).json({ error: 'No more items' });
@@ -300,8 +373,68 @@ app.post('/admin/games/:gameId/start-round', (req, res) => {
   res.json({ ok: true });
 });
 
+function startMoDRound(game, res) {
+  const { gameState, questions, gameSettings } = game;
+  const nextIndex = gameState.currentQuestionIndex + 1;
+  if (nextIndex >= questions.length) return res.status(400).json({ error: 'No more questions' });
+
+  const question = questions[nextIndex];
+  const isAuto = gameSettings.timerMode === 'auto';
+  const timer = isAuto ? gameSettings.globalTimer : null;
+  const endTime = isAuto ? Date.now() + timer * 1000 : null;
+
+  gameState.currentQuestionIndex = nextIndex;
+  gameState.currentQuestion = { ...question, timer, endTime };
+  gameState.phase = 'active';
+  broadcastToGame(game.id, publicState(game));
+
+  if (isAuto && timer) {
+    setTimeout(() => {
+      if (gameState.currentQuestion?.id === question.id && gameState.phase === 'active') {
+        endMoDRound(game, question.id);
+      }
+    }, timer * 1000 + 500);
+  }
+  return res.json({ ok: true });
+}
+
+function endMoDRound(game, questionId) {
+  const question = game.questions.find(q => q.id === questionId);
+  if (!question) return;
+
+  const { gameState } = game;
+  const guesses = [];
+  Object.values(gameState.participants).forEach(p => {
+    const guess = p.guesses[questionId];
+    const correct = guess !== undefined && guess === question.answer;
+    const score = correct ? 100 : 0;
+    if (guess !== undefined) {
+      guesses.push({ name: p.name, guess, correct, score });
+    }
+    if (correct) {
+      p.questionScores = p.questionScores || {};
+      p.questionScores[questionId] = score;
+    }
+  });
+
+  Object.values(gameState.participants).forEach(p => {
+    const scores = Object.values(p.questionScores || {});
+    p.totalScore = scores.reduce((a, b) => a + b, 0);
+  });
+
+  const result = { questionId, text: question.text, answer: question.answer, guesses };
+  gameState.questionResults.push(result);
+  gameState.phase = 'leaderboard';
+  broadcastToGame(game.id, { ...publicStateMoD(game), type: 'STATE', roundResult: result });
+}
+
 app.post('/admin/games/:gameId/end-round', (req, res) => {
   const game = getGame(req, res); if (!game) return;
+  if (game.gameType === 'mom-or-dad') {
+    if (!game.gameState.currentQuestion) return res.status(400).json({ error: 'No active round' });
+    endMoDRound(game, game.gameState.currentQuestion.id);
+    return res.json({ ok: true });
+  }
   if (!game.gameState.currentItem) return res.status(400).json({ error: 'No active round' });
   endRound(game, game.gameState.currentItem.id);
   res.json({ ok: true });
@@ -358,6 +491,7 @@ app.post('/admin/games/:gameId/items/from-library', (req, res) => {
 app.post('/admin/games/:gameId/reset', (req, res) => {
   const game = getGame(req, res); if (!game) return;
   game.adminItems = [];
+  game.questions = [];
   game.gameState = {
     phase: 'lobby',
     participants: {},
@@ -365,6 +499,9 @@ app.post('/admin/games/:gameId/reset', (req, res) => {
     items: [],
     currentItemIndex: -1,
     itemResults: [],
+    currentQuestion: null,
+    currentQuestionIndex: -1,
+    questionResults: [],
   };
   broadcastToGame(game.id, publicState(game));
   broadcastAll(publicGamesList());
@@ -395,10 +532,19 @@ wss.on('connection', ws => {
     if (msg.type === 'GUESS') {
       const { name, guess } = msg;
       const game = ws.gameId ? games.get(ws.gameId) : null;
-      if (!game || !game.gameState.currentItem || game.gameState.phase !== 'active') return;
+      if (!game || game.gameState.phase !== 'active') return;
       if (!game.gameState.participants[name]) return;
-      const itemId = game.gameState.currentItem.id;
-      game.gameState.participants[name].guesses[itemId] = guess;
+
+      if (game.gameType === 'mom-or-dad') {
+        if (!game.gameState.currentQuestion) return;
+        const qId = game.gameState.currentQuestion.id;
+        if (game.gameState.participants[name].guesses[qId] !== undefined) return; // no changing answer
+        game.gameState.participants[name].guesses[qId] = guess;
+      } else {
+        if (!game.gameState.currentItem) return;
+        const itemId = game.gameState.currentItem.id;
+        game.gameState.participants[name].guesses[itemId] = guess;
+      }
       broadcastToGame(ws.gameId, publicState(game));
     }
   });

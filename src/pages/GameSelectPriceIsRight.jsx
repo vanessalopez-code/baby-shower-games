@@ -16,6 +16,8 @@ export default function GameSelectPriceIsRight() {
     );
   }
 
+  const pirGames = availableGames.filter(g => !g.gameType || g.gameType === 'price-is-right');
+
   const phaseLabel = phase => {
     if (phase === 'active') return { label: '🟢 Live now', cls: 'bg-sage-pale text-sage border-sage-light' };
     if (phase === 'leaderboard') return { label: 'Leaderboard', cls: 'bg-skyblue-pale text-skyblue border-skyblue-light' };
@@ -40,7 +42,7 @@ export default function GameSelectPriceIsRight() {
             <button onClick={() => navigate('/')} className="text-xs text-wood-light underline">change</button>
           </div>
 
-          {availableGames.length === 0 ? (
+          {pirGames.length === 0 ? (
             <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-10 text-center">
               <div className="text-4xl mb-3">⏳</div>
               <p className="font-semibold text-wood mb-1">No games available yet</p>
@@ -48,7 +50,7 @@ export default function GameSelectPriceIsRight() {
             </div>
           ) : (
             <div className="space-y-3">
-              {availableGames.map(g => {
+              {pirGames.map(g => {
                 const { label, cls } = phaseLabel(g.phase);
                 return (
                   <button

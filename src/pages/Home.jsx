@@ -2,12 +2,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 
-const FUTURE_GAMES = [
-  { name: 'Baby Name Scramble', emoji: '🔤', coming: true },
-  { name: 'Nursery Rhyme Quiz', emoji: '📖', coming: true },
-  { name: 'Diaper Derby', emoji: '🍼', coming: true },
-];
-
 export default function Home() {
   const { playerName, joinGame, availableGames } = useGame();
   const [nameInput, setNameInput] = useState(playerName || '');
@@ -62,37 +56,58 @@ export default function Home() {
         <h2 className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Choose a Game</h2>
 
         {/* Price Is Right */}
-        <button
-          onClick={() => joined && navigate('/game/price-is-right')}
-          className={`w-full bg-white rounded-2xl shadow p-4 flex items-center gap-4 text-left transition border border-sage-light/30 ${!joined ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:border-sage-mid cursor-pointer'}`}
-        >
-          <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center text-2xl flex-shrink-0">💰</div>
-          <div>
-            <div className="font-semibold text-wood text-base">Price Is Right</div>
-            <div className="text-sm text-sage-mid">Guess the price of baby items!</div>
-            {availableGames.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-1">
-                {availableGames.some(g => g.phase === 'active') && (
-                  <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light">🟢 Live now</span>
+        {(() => {
+          const pirGames = availableGames.filter(g => !g.gameType || g.gameType === 'price-is-right');
+          return (
+            <button
+              onClick={() => joined && navigate('/game/price-is-right')}
+              className={`w-full bg-white rounded-2xl shadow p-4 flex items-center gap-4 text-left transition border border-sage-light/30 ${!joined ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:border-sage-mid cursor-pointer'}`}
+            >
+              <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center text-2xl flex-shrink-0">💰</div>
+              <div>
+                <div className="font-semibold text-wood text-base">Price Is Right</div>
+                <div className="text-sm text-sage-mid">Guess the price of baby items!</div>
+                {pirGames.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {pirGames.some(g => g.phase === 'active') && (
+                      <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light">🟢 Live now</span>
+                    )}
+                    <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
+                      {pirGames.length} game{pirGames.length !== 1 ? 's' : ''}
+                    </span>
+                  </div>
                 )}
-                <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
-                  {availableGames.length} game{availableGames.length !== 1 ? 's' : ''}
-                </span>
               </div>
-            )}
-          </div>
-        </button>
+            </button>
+          );
+        })()}
 
-        {/* Future games */}
-        {FUTURE_GAMES.map(g => (
-          <div key={g.name} className="w-full bg-white rounded-2xl shadow p-4 flex items-center gap-4 opacity-50 cursor-not-allowed border border-sage-light/20">
-            <div className="w-12 h-12 rounded-xl bg-wood-pale flex items-center justify-center text-2xl flex-shrink-0">{g.emoji}</div>
-            <div>
-              <div className="font-semibold text-wood text-base">{g.name}</div>
-              <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full">Coming Soon</span>
-            </div>
-          </div>
-        ))}
+        {/* Mom or Dad */}
+        {(() => {
+          const modGames = availableGames.filter(g => g.gameType === 'mom-or-dad');
+          return (
+            <button
+              onClick={() => joined && navigate('/game/mom-or-dad')}
+              className={`w-full bg-white rounded-2xl shadow p-4 flex items-center gap-4 text-left transition border border-sage-light/30 ${!joined ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:border-sage-mid cursor-pointer'}`}
+            >
+              <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center text-2xl flex-shrink-0">👨‍👩‍👦</div>
+              <div>
+                <div className="font-semibold text-wood text-base">Mom or Dad?</div>
+                <div className="text-sm text-sage-mid">Guess who did what!</div>
+                {modGames.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {modGames.some(g => g.phase === 'active') && (
+                      <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light">🟢 Live now</span>
+                    )}
+                    <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
+                      {modGames.length} game{modGames.length !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </button>
+          );
+        })()}
       </div>
 
       <button

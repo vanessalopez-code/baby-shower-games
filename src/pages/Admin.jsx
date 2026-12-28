@@ -13,7 +13,7 @@ export default function Admin() {
   const navigate = useNavigate();
 
   if (authed) {
-    return <Navigate to="/admin/price-is-right" replace />;
+    return <Navigate to="/admin/hub" replace />;
   }
 
   const handleLogin = async e => {

@@ -18,7 +18,7 @@ export default function AdminPriceIsRightList() {
   const fetchGames = useCallback(async () => {
     try {
       const data = await adminGet('/admin/games');
-      setGames(Array.isArray(data) ? data : []);
+      setGames(Array.isArray(data) ? data.filter(g => !g.gameType || g.gameType === 'price-is-right') : []);
     } finally {
       setLoading(false);
     }
@@ -30,7 +30,7 @@ export default function AdminPriceIsRightList() {
     e.preventDefault();
     if (!newName.trim()) return;
     setCreating(true);
-    const res = await api('/admin/games', { name: newName.trim() });
+    const res = await api('/admin/games', { name: newName.trim(), gameType: 'price-is-right' });
     setCreating(false);
     if (res.ok) {
       setNewName('');
@@ -74,7 +74,7 @@ export default function AdminPriceIsRightList() {
           <div className="text-xs text-sage-mid">Admin — Games</div>
         </div>
         <div className="flex gap-3 items-center">
-          <button onClick={() => navigate('/')} className="text-sm text-wood-light hover:text-wood-mid transition">Home</button>
+          <button onClick={() => navigate('/admin/hub')} className="text-sm text-wood-light hover:text-wood-mid transition">← Admin</button>
           <button onClick={logout} className="text-sm text-red-400 hover:text-red-500 transition">Logout</button>
         </div>
       </div>

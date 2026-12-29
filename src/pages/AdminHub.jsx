@@ -42,19 +42,11 @@ export default function AdminHub() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <div className="bg-white shadow-sm px-4 py-3 flex items-center justify-between sticky top-0 z-10 border-b border-sage-light/30">
-        <div>
-          <div className="font-black text-sage text-base" style={{ fontFamily: 'Fraunces, Georgia, serif' }}>binkk <span className="text-honey text-sm">✦</span></div>
-          <div className="text-xs text-sage-mid">{showerConfig.name || 'Set up your shower below'}</div>
+    <div className="min-h-screen">
+      <div className="max-w-2xl mx-auto px-4 pt-2 space-y-6 pb-10">
+        <div className="flex justify-end">
+          <button onClick={logout} className="text-xs text-red-400 hover:text-red-500 transition">Logout</button>
         </div>
-        <div className="flex gap-3 items-center">
-          <button onClick={() => navigate('/')} className="text-sm text-wood-light hover:text-wood-mid transition">Home</button>
-          <button onClick={logout} className="text-sm text-red-400 hover:text-red-500 transition">Logout</button>
-        </div>
-      </div>
-
-      <div className="max-w-2xl mx-auto px-4 pt-6 space-y-6 pb-10">
 
         {/* Shower setup */}
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-5">

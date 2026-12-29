@@ -27,17 +27,17 @@ createRoot(document.getElementById('root')).render(
         <Routes>
           <Route path="/" element={<PlayerLayout><Home /></PlayerLayout>} />
           <Route path="/admin" element={<PlayerLayout><Admin /></PlayerLayout>} />
-          <Route path="/admin/hub" element={<AdminHub />} />
-          <Route path="/admin/price-is-right" element={<AdminPriceIsRightList />} />
-          <Route path="/admin/price-is-right/:gameId" element={<AdminPriceIsRight />} />
-          <Route path="/admin/mom-or-dad" element={<AdminMomOrDadList />} />
-          <Route path="/admin/mom-or-dad/:gameId" element={<AdminMomOrDad />} />
+          <Route path="/admin/hub" element={<PlayerLayout><AdminHub /></PlayerLayout>} />
+          <Route path="/admin/price-is-right" element={<PlayerLayout><AdminPriceIsRightList /></PlayerLayout>} />
+          <Route path="/admin/price-is-right/:gameId" element={<PlayerLayout><AdminPriceIsRight /></PlayerLayout>} />
+          <Route path="/admin/mom-or-dad" element={<PlayerLayout><AdminMomOrDadList /></PlayerLayout>} />
+          <Route path="/admin/mom-or-dad/:gameId" element={<PlayerLayout><AdminMomOrDad /></PlayerLayout>} />
           <Route path="/game/price-is-right" element={<PlayerLayout><GameSelectPriceIsRight /></PlayerLayout>} />
           <Route path="/game/price-is-right/:gameId" element={<PlayerLayout><GamePriceIsRight /></PlayerLayout>} />
           <Route path="/game/mom-or-dad" element={<PlayerLayout><GameSelectMomOrDad /></PlayerLayout>} />
           <Route path="/game/mom-or-dad/:gameId" element={<PlayerLayout><GameMomOrDad /></PlayerLayout>} />
-          <Route path="/admin/baby-food" element={<AdminBabyFoodList />} />
-          <Route path="/admin/baby-food/:gameId" element={<AdminBabyFood />} />
+          <Route path="/admin/baby-food" element={<PlayerLayout><AdminBabyFoodList /></PlayerLayout>} />
+          <Route path="/admin/baby-food/:gameId" element={<PlayerLayout><AdminBabyFood /></PlayerLayout>} />
           <Route path="/game/baby-food" element={<PlayerLayout><GameSelectBabyFood /></PlayerLayout>} />
           <Route path="/game/baby-food/:gameId" element={<PlayerLayout><GameBabyFood /></PlayerLayout>} />
         </Routes>

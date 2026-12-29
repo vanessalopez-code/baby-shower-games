@@ -35,14 +35,14 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-10">
       {/* Header */}
-      <div className="w-full bg-sage flex items-center justify-between px-4 py-3 -mx-4 -mt-10 mb-8"
+      <div className="w-full flex items-center justify-between px-4 pt-4 pb-2 -mx-4 -mt-10 mb-6"
            style={{ marginLeft: '-1rem', marginRight: '-1rem', paddingLeft: '1rem', paddingRight: '1rem', width: 'calc(100% + 2rem)' }}>
         {/* Logo left */}
-        <img src="/logo.webp" alt="binkk" className="h-9 w-auto" />
+        <img src="/logo.webp" alt="binkk" className="h-14 w-auto" />
 
         {/* Shower name center */}
         {showerConfig.name && (
-          <p className="text-oat/80 text-xs font-medium absolute left-1/2 -translate-x-1/2">{showerConfig.name}</p>
+          <p className="text-sage text-xs font-medium absolute left-1/2 -translate-x-1/2">{showerConfig.name}</p>
         )}
 
         {/* Profile avatar right */}

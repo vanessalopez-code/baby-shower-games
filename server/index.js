@@ -675,6 +675,17 @@ app.post('/admin/library', (req, res) => {
   res.json({ ok: true, item });
 });
 
+app.put('/admin/library/:id', (req, res) => {
+  const item = itemLibrary.find(i => i.id === req.params.id);
+  if (!item) return res.status(404).json({ error: 'Not found' });
+  const { name, price, imageUrl } = req.body;
+  if (name !== undefined) item.name = name;
+  if (price !== undefined) item.price = Number(price);
+  if (imageUrl !== undefined) item.imageUrl = imageUrl;
+  saveState();
+  res.json({ ok: true, item });
+});
+
 app.delete('/admin/library/:id', (req, res) => {
   itemLibrary = itemLibrary.filter(i => i.id !== req.params.id);
   saveState();

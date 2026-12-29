@@ -24,6 +24,8 @@ export default function AdminPriceIsRight() {
   const [librarySearch, setLibrarySearch] = useState('');
   const [selectedLibIds, setSelectedLibIds] = useState(new Set());
   const [libMsg, setLibMsg] = useState('');
+  const [editingLibId, setEditingLibId] = useState(null);
+  const [editLibForm, setEditLibForm] = useState({ name: '', price: '', imageUrl: '' });
 
   if (sessionStorage.getItem('adminAuthed') !== 'yes') {
     return <Navigate to="/admin" replace />;
@@ -185,6 +187,32 @@ export default function AdminPriceIsRight() {
     });
     fetchLibrary();
     setSelectedLibIds(prev => { const n = new Set(prev); n.delete(id); return n; });
+  };
+
+  const handleEditLibItem = (item) => {
+    setEditingLibId(item.id);
+    setEditLibForm({ name: item.name, price: String(item.price), imageUrl: item.imageUrl || '' });
+  };
+
+  const handleSaveLibEdit = async (id) => {
+    const secret = sessionStorage.getItem('adminSecret') || '';
+    const res = await fetch(`${API_URL}/admin/library/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
+      body: JSON.stringify({ name: editLibForm.name, price: parseFloat(editLibForm.price), imageUrl: editLibForm.imageUrl || null }),
+    });
+    if (res.ok) {
+      setEditingLibId(null);
+      fetchLibrary();
+    }
+  };
+
+  const handleEditLibImageFile = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => setEditLibForm(f => ({ ...f, imageUrl: ev.target.result }));
+    reader.readAsDataURL(file);
   };
 
   const handleAddFromLibrary = async () => {
@@ -404,37 +432,75 @@ export default function AdminPriceIsRight() {
                     {filteredLibrary.map(item => {
                       const sel = selectedLibIds.has(item.id);
                       const alreadyInGame = items.some(i => i.name.toLowerCase() === item.name.toLowerCase());
+                      const isEditing = editingLibId === item.id;
                       return (
-                        <div
-                          key={item.id}
-                          className={`flex items-center gap-3 p-2.5 rounded-xl border transition cursor-pointer ${
-                            alreadyInGame ? 'opacity-40 cursor-not-allowed border-sage-light/20' :
-                            sel ? 'bg-sage-pale border-sage-light' : 'border-sage-light/20 hover:bg-canvas'
-                          }`}
-                          onClick={() => !alreadyInGame && toggleLibSelect(item.id)}
-                        >
-                          <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition ${
-                            alreadyInGame ? 'border-sage-light/30' :
-                            sel ? 'bg-sage border-sage' : 'border-sage-light'
-                          }`}>
-                            {sel && !alreadyInGame && <span className="text-white text-xs font-bold">✓</span>}
-                            {alreadyInGame && <span className="text-sage-mid text-xs">✓</span>}
-                          </div>
-                          {item.imageUrl ? (
-                            <img src={item.imageUrl} alt={item.name} className="w-10 h-10 object-cover rounded-lg flex-shrink-0" />
+                        <div key={item.id} className="rounded-xl border border-sage-light/20 overflow-hidden">
+                          {isEditing ? (
+                            <div className="p-3 space-y-2 bg-sage-pale">
+                              <input
+                                value={editLibForm.name}
+                                onChange={e => setEditLibForm(f => ({ ...f, name: e.target.value }))}
+                                placeholder="Item name"
+                                className="w-full bg-white border border-sage-light rounded-lg px-3 py-1.5 text-wood text-sm focus:outline-none focus:ring-2 focus:ring-sage-light"
+                              />
+                              <input
+                                type="number" min="0" step="0.01"
+                                value={editLibForm.price}
+                                onChange={e => setEditLibForm(f => ({ ...f, price: e.target.value }))}
+                                placeholder="Price"
+                                className="w-full bg-white border border-sage-light rounded-lg px-3 py-1.5 text-wood text-sm focus:outline-none focus:ring-2 focus:ring-sage-light"
+                              />
+                              <label className="flex items-center gap-2 cursor-pointer">
+                                {editLibForm.imageUrl ? (
+                                  <img src={editLibForm.imageUrl} alt="" className="w-10 h-10 object-cover rounded-lg flex-shrink-0" />
+                                ) : (
+                                  <div className="w-10 h-10 rounded-lg bg-white border border-sage-light flex items-center justify-center text-xl flex-shrink-0">📷</div>
+                                )}
+                                <span className="text-xs text-sage-mid">Tap to change photo</span>
+                                <input type="file" accept="image/*" onChange={handleEditLibImageFile} className="hidden" />
+                              </label>
+                              <div className="flex gap-2">
+                                <button onClick={() => handleSaveLibEdit(item.id)} className="flex-1 bg-sage text-white text-sm font-semibold py-1.5 rounded-lg transition hover:bg-sage-mid">Save</button>
+                                <button onClick={() => setEditingLibId(null)} className="flex-1 bg-white text-sage-mid text-sm font-semibold py-1.5 rounded-lg border border-sage-light transition hover:bg-canvas">Cancel</button>
+                              </div>
+                            </div>
                           ) : (
-                            <div className="w-10 h-10 rounded-lg bg-skyblue-pale flex items-center justify-center text-xl flex-shrink-0">🛒</div>
+                            <div
+                              className={`flex items-center gap-3 p-2.5 transition cursor-pointer ${
+                                alreadyInGame ? 'opacity-40 cursor-not-allowed' :
+                                sel ? 'bg-sage-pale' : 'hover:bg-canvas'
+                              }`}
+                              onClick={() => !alreadyInGame && toggleLibSelect(item.id)}
+                            >
+                              <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition ${
+                                alreadyInGame ? 'border-sage-light/30' :
+                                sel ? 'bg-sage border-sage' : 'border-sage-light'
+                              }`}>
+                                {sel && !alreadyInGame && <span className="text-white text-xs font-bold">✓</span>}
+                                {alreadyInGame && <span className="text-sage-mid text-xs">✓</span>}
+                              </div>
+                              {item.imageUrl ? (
+                                <img src={item.imageUrl} alt={item.name} className="w-10 h-10 object-cover rounded-lg flex-shrink-0" />
+                              ) : (
+                                <div className="w-10 h-10 rounded-lg bg-skyblue-pale flex items-center justify-center text-xl flex-shrink-0">🛒</div>
+                              )}
+                              <div className="flex-1 min-w-0">
+                                <div className="font-semibold text-wood text-sm truncate">{item.name}</div>
+                                <div className="text-xs text-sage-mid">${parseFloat(item.price).toFixed(2)}</div>
+                              </div>
+                              {alreadyInGame && <span className="text-xs text-sage-mid shrink-0">In game</span>}
+                              <button
+                                onClick={e => { e.stopPropagation(); handleEditLibItem(item); }}
+                                className="text-sage-mid hover:text-sage text-sm transition flex-shrink-0"
+                                title="Edit"
+                              >✏️</button>
+                              <button
+                                onClick={e => { e.stopPropagation(); handleDeleteFromLibrary(item.id); }}
+                                className="text-red-200 hover:text-red-400 text-sm transition flex-shrink-0 ml-1"
+                                title="Remove from library"
+                              >✕</button>
+                            </div>
                           )}
-                          <div className="flex-1 min-w-0">
-                            <div className="font-semibold text-wood text-sm truncate">{item.name}</div>
-                            <div className="text-xs text-sage-mid">${parseFloat(item.price).toFixed(2)}</div>
-                          </div>
-                          {alreadyInGame && <span className="text-xs text-sage-mid shrink-0">In game</span>}
-                          <button
-                            onClick={e => { e.stopPropagation(); handleDeleteFromLibrary(item.id); }}
-                            className="text-red-200 hover:text-red-400 text-sm transition flex-shrink-0 ml-1"
-                            title="Remove from library"
-                          >✕</button>
                         </div>
                       );
                     })}

@@ -101,7 +101,7 @@ export default function AvatarPicker({ avatar, onChange }) {
           >
             {tab === 'camera' ? <><CameraIcon className="w-5 h-5 mr-1 align-text-bottom" />Take a selfie</> : <><FolderIcon className="w-5 h-5 mr-1 align-text-bottom" />Choose photo</>}
           </button>
-          <p className="text-xs text-wood-light">Your photo is resized and stored only on your device</p>
+          <p className="text-xs text-wood-light">Your photo is resized and shown to other players at the party</p>
         </div>
       )}
     </div>

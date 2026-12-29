@@ -3,6 +3,16 @@
 @tailwind utilities;
 
 body {
-  @apply bg-canvas text-wood;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: #2D362C;
+  background: linear-gradient(135deg, #F9F6F0, #EEF4EF, #FDF7E8, #EADEC9, #EEF4EF, #F9F6F0);
+  background-size: 400% 400%;
+  animation: bgShift 18s ease infinite;
+  min-height: 100vh;
+}
+
+@keyframes bgShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }

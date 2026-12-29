@@ -52,7 +52,7 @@ export default function GameBabyFood() {
 
   if (!gameState) {
     return (
-      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center gap-4 px-4">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4">
         <div className="text-4xl">🍼</div>
         <div className="text-wood font-semibold">Connecting…</div>
         <button onClick={() => navigate('/game/baby-food')} className="text-xs text-wood-light underline">Back</button>
@@ -62,7 +62,7 @@ export default function GameBabyFood() {
 
   if (phase === 'lobby') {
     return (
-      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center gap-4 px-4 text-center">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center">
         <div className="text-5xl">🍼</div>
         <div className="font-semibold text-wood text-xl">{gameState.gameName}</div>
         <div className="text-sage-mid text-sm">Waiting for the host to start…</div>
@@ -76,7 +76,7 @@ export default function GameBabyFood() {
     const top3 = sorted.slice(0, 3);
     const medals = ['🥇', '🥈', '🥉'];
     return (
-      <div className="min-h-screen bg-canvas flex flex-col items-center px-4 py-10">
+      <div className="min-h-screen flex flex-col items-center px-4 py-10">
         <div className="w-full bg-sage px-4 py-6 text-center -mx-4 -mt-10 mb-8 shadow-sm"
              style={{ marginLeft: '-1rem', marginRight: '-1rem', paddingLeft: '1rem', paddingRight: '1rem', width: 'calc(100% + 2rem)' }}>
           <div className="text-3xl mb-1">🎉</div>
@@ -144,7 +144,7 @@ export default function GameBabyFood() {
 
   // Active phase — show all foods, let player guess
   return (
-    <div className="min-h-screen bg-canvas pb-32">
+    <div className="min-h-screen pb-32">
       <div className="bg-sage px-4 py-5 text-center shadow-sm mb-4">
         <div className="text-2xl mb-1">🍼</div>
         <div className="font-semibold text-white text-lg">{gameState.gameName}</div>

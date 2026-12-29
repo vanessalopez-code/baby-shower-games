@@ -87,7 +87,7 @@ export default function GamePriceIsRight() {
   // Lobby / waiting
   if (!phase || phase === 'lobby') {
     return (
-      <div className="min-h-screen bg-canvas flex flex-col">
+      <div className="min-h-screen flex flex-col">
         <HomeBar />
         <div className="flex-1 flex flex-col items-center justify-center px-4 text-center">
           <div className="text-5xl mb-4">⏳</div>
@@ -106,7 +106,7 @@ export default function GamePriceIsRight() {
     const urgent = timeLeft !== null && timeLeft <= 10;
 
     return (
-      <div className="min-h-screen bg-canvas flex flex-col">
+      <div className="min-h-screen flex flex-col">
         <HomeBar />
         {/* Sage header with timer */}
         <div className="bg-sage px-4 pt-4 pb-6">
@@ -201,7 +201,7 @@ export default function GamePriceIsRight() {
   if (phase === 'results') {
     const lastResult = gameState.itemResults?.[gameState.itemResults.length - 1];
     return (
-      <div className="min-h-screen bg-canvas flex flex-col">
+      <div className="min-h-screen flex flex-col">
         <HomeBar />
         <div className="bg-sage px-4 py-6 text-center">
           <h1 className="text-xl font-semibold text-white">Round Results</h1>
@@ -279,7 +279,7 @@ export default function GamePriceIsRight() {
     const totalScoreMap = Object.fromEntries(gameState.participants.map(p => [p.name, p.totalScore]));
 
     return (
-      <div className="min-h-screen bg-canvas flex flex-col">
+      <div className="min-h-screen flex flex-col">
         <HomeBar />
         <div className="bg-sage px-4 py-6 text-center">
           <h1 className="text-xl font-semibold text-white">Leaderboard</h1>

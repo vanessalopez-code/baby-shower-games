@@ -8,7 +8,7 @@ export default function GameSelectBabyFood() {
   const games = availableGames.filter(g => g.gameType === 'baby-food');
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col items-center px-4 py-10">
+    <div className="min-h-screen flex flex-col items-center px-4 py-10">
       <div className="w-full bg-sage px-4 py-6 text-center -mx-4 -mt-10 mb-8 shadow-sm"
            style={{ marginLeft: '-1rem', marginRight: '-1rem', paddingLeft: '1rem', paddingRight: '1rem', width: 'calc(100% + 2rem)' }}>
         <div className="text-4xl mb-2">🍼</div>

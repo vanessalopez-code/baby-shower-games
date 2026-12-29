@@ -25,7 +25,7 @@ export default function GameSelectPriceIsRight() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col">
+    <div className="min-h-screen flex flex-col">
       {/* Header */}
       <div className="bg-sage px-4 py-6 text-center">
         <div className="text-3xl mb-1">💰</div>

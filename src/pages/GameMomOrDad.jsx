@@ -64,7 +64,7 @@ export default function GameMomOrDad() {
   // --- Lobby ---
   if (phase === 'lobby') {
     return (
-      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4">
+      <div className="min-h-screen flex flex-col items-center justify-center px-4">
         <div className="text-5xl mb-4">👨‍👩‍👦</div>
         <h1 className="text-2xl font-semibold text-wood mb-2">{gameState?.gameName || 'Mommy or Daddy?'}</h1>
         <p className="text-sage-mid text-center mb-6">Waiting for the host to start…</p>
@@ -91,7 +91,7 @@ export default function GameMomOrDad() {
       : 'bg-sage';
 
     return (
-      <div className="min-h-screen bg-canvas flex flex-col px-4 py-6">
+      <div className="min-h-screen flex flex-col px-4 py-6">
         <div className="text-center mb-2">
           <span className="text-xs text-sage-mid font-semibold uppercase tracking-wide">
             Question {currentQIndex + 1}{totalQuestions > 0 ? ` of ${totalQuestions}` : ''}
@@ -151,7 +151,7 @@ export default function GameMomOrDad() {
     const winner = sortedPlayers[0];
     const isWinner = winner?.name === playerName;
     return (
-      <div className="min-h-screen bg-canvas px-4 py-10 flex flex-col items-center">
+      <div className="min-h-screen px-4 py-10 flex flex-col items-center">
         <div className="text-center mb-6">
           <div className="text-6xl mb-3">🏆</div>
           <h1 className="text-2xl font-bold text-wood">Game Over!</h1>
@@ -196,7 +196,7 @@ export default function GameMomOrDad() {
   if (phase === 'leaderboard') {
     const lastResult = questionResults[questionResults.length - 1];
     return (
-      <div className="min-h-screen bg-canvas px-4 py-6 space-y-5">
+      <div className="min-h-screen px-4 py-6 space-y-5">
         <div className="text-center">
           <div className="text-3xl mb-1">🎉</div>
           <h2 className="text-xl font-semibold text-wood">{gameState?.gameName}</h2>

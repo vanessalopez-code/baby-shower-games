@@ -40,7 +40,7 @@ export default function Home() {
         </form>
       )}
 
-      <div className="w-full max-w-md space-y-3">
+      <div className="w-full max-w-md space-y-3 mt-0.5">
         <h2 className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Choose a Game</h2>
 
         {/* Price Is Right */}

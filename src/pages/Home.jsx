@@ -9,7 +9,8 @@ export default function Home() {
   const { playerName, joinGame, availableGames, avatar, setAvatar, showerConfig, allPlayers } = useGame();
   const [nameInput, setNameInput] = useState(playerName || '');
   const [joined, setJoined] = useState(!!playerName);
-  const [showPicker, setShowPicker] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [editName, setEditName] = useState(playerName || '');
   const navigate = useNavigate();
 
   const handleJoin = e => {
@@ -19,23 +20,83 @@ export default function Home() {
     setJoined(true);
   };
 
+  const handleSaveProfile = e => {
+    e.preventDefault();
+    if (!editName.trim()) return;
+    joinGame(editName.trim());
+    setShowProfileModal(false);
+  };
+
+  const openProfileModal = () => {
+    setEditName(playerName || '');
+    setShowProfileModal(true);
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center px-4 py-10">
       {/* Header */}
-      <div className="w-full bg-sage px-4 py-8 text-center -mx-4 -mt-10 mb-8"
+      <div className="w-full bg-sage flex items-center justify-between px-4 py-3 -mx-4 -mt-10 mb-8"
            style={{ marginLeft: '-1rem', marginRight: '-1rem', paddingLeft: '1rem', paddingRight: '1rem', width: 'calc(100% + 2rem)' }}>
-        <div className="flex items-center justify-center gap-2 mb-1">
-          <h1 className="text-4xl font-black text-oat leading-none" style={{ fontFamily: 'Fraunces, Georgia, serif' }}>binkk</h1>
-          <span className="text-honey text-2xl leading-none" style={{ lineHeight: 1 }}>✦</span>
-        </div>
-        {showerConfig.name ? (
-          <p className="text-sage-light text-sm mt-1.5">{showerConfig.name}</p>
+        {/* Logo left */}
+        <img src="/logo.webp" alt="binkk" className="h-9 w-auto" />
+
+        {/* Shower name center */}
+        {showerConfig.name && (
+          <p className="text-oat/80 text-xs font-medium absolute left-1/2 -translate-x-1/2">{showerConfig.name}</p>
+        )}
+
+        {/* Profile avatar right */}
+        {joined ? (
+          <button onClick={openProfileModal} className="flex-shrink-0 focus:outline-none">
+            <div className="w-10 h-10 rounded-full ring-2 ring-oat/60 overflow-hidden flex items-center justify-center bg-sage-mid">
+              <PlayerAvatar avatar={avatar} size="md" />
+            </div>
+          </button>
         ) : (
-          <p className="text-sage-light text-sm mt-1.5">baby shower games</p>
+          <button
+            onClick={() => {}}
+            className="w-10 h-10 rounded-full ring-2 ring-oat/40 bg-sage-mid flex items-center justify-center text-oat/60 text-lg flex-shrink-0"
+          >
+            👤
+          </button>
         )}
       </div>
 
-      {!joined ? (
+      {/* Profile edit modal */}
+      {showProfileModal && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 px-4 pb-6 sm:pb-0"
+             onClick={e => e.target === e.currentTarget && setShowProfileModal(false)}>
+          <div className="bg-white rounded-3xl shadow-xl w-full max-w-sm p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-bold text-wood text-lg">Your Profile</h2>
+              <button onClick={() => setShowProfileModal(false)} className="text-wood-light hover:text-wood text-xl leading-none">✕</button>
+            </div>
+            <form onSubmit={handleSaveProfile}>
+              <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Name</label>
+              <input
+                type="text"
+                value={editName}
+                onChange={e => setEditName(e.target.value)}
+                className="w-full bg-sage-pale border border-sage-light rounded-xl px-4 py-3 text-base text-wood focus:outline-none focus:ring-2 focus:ring-sage-light mb-4 placeholder-sage-mid"
+                autoFocus
+              />
+              <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Photo / Icon</label>
+              <AvatarPicker
+                avatar={avatar}
+                onChange={val => setAvatar(val)}
+              />
+              <button
+                type="submit"
+                className="w-full bg-sage hover:bg-sage-mid text-white font-semibold py-3 rounded-full text-base transition mt-4"
+              >
+                Save
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {!joined && (
         <form onSubmit={handleJoin} className="bg-white rounded-2xl shadow p-6 w-full max-w-sm mb-8 border border-sage-light/30">
           <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">What's your name?</label>
           <input
@@ -53,33 +114,6 @@ export default function Home() {
             Join the Party
           </button>
         </form>
-      ) : (
-        <div className="bg-white rounded-2xl shadow px-4 py-3 mb-8 border border-sage-light/30 w-full max-w-sm">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setShowPicker(p => !p)} className="focus:outline-none">
-              <PlayerAvatar avatar={avatar} size="md" />
-            </button>
-            <div className="flex-1 min-w-0">
-              <div className="text-xs text-wood-light">Playing as</div>
-              <div className="text-wood font-bold truncate">{playerName}</div>
-            </div>
-            <div className="flex gap-2 items-center">
-              <button
-                onClick={() => setShowPicker(p => !p)}
-                className="text-xs text-sage hover:text-sage-mid font-medium transition"
-              >
-                {avatar ? 'edit' : '+ photo'}
-              </button>
-              <button onClick={() => setJoined(false)} className="text-xs text-wood-light underline">change</button>
-            </div>
-          </div>
-          {showPicker && (
-            <AvatarPicker
-              avatar={avatar}
-              onChange={val => { setAvatar(val); setShowPicker(false); }}
-            />
-          )}
-        </div>
       )}
 
       <div className="w-full max-w-md space-y-3">

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import { GameIcon, LiveDot } from '../components/Icons';
 
 export default function AdminPriceIsRightList() {
   const { api, adminGet } = useGame();
@@ -60,7 +61,7 @@ export default function AdminPriceIsRightList() {
 
   const phaseLabel = phase => {
     if (phase === 'lobby') return { label: 'Lobby', cls: 'bg-wood-pale text-wood-mid border-wood-light/40' };
-    if (phase === 'active') return { label: '🟢 Live', cls: 'bg-sage-pale text-sage border-sage-light' };
+    if (phase === 'active') return { label: <><LiveDot /> Live</>, cls: 'bg-sage-pale text-sage border-sage-light' };
     if (phase === 'leaderboard') return { label: 'Leaderboard', cls: 'bg-honey-pale text-honey border-honey-light' };
     return { label: phase, cls: 'bg-canvas text-sage-mid border-sage-light/30' };
   };
@@ -132,7 +133,7 @@ export default function AdminPriceIsRightList() {
             <div className="text-center py-10 text-sage-mid text-sm">Loading…</div>
           ) : activeGames.length === 0 ? (
             <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-8 text-center">
-              <div className="text-3xl mb-2">🎮</div>
+              <div className=" mb-2"><GameIcon className="w-10 h-10" /></div>
               <p className="text-wood font-semibold mb-1">No active games</p>
               <p className="text-sage-mid text-sm">Create one above to get started.</p>
             </div>

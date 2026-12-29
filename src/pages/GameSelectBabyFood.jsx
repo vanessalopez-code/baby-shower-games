@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { BabyFoodIcon } from '../components/Icons';
+import { BabyFoodIcon, LiveDot } from '../components/Icons';
 
 export default function GameSelectBabyFood() {
   const { availableGames, playerName } = useGame();
@@ -32,7 +32,7 @@ export default function GameSelectBabyFood() {
               <div className="text-xs text-sage-mid mt-0.5 capitalize">{g.phase} · {g.participantCount} player{g.participantCount !== 1 ? 's' : ''}</div>
             </div>
             {g.phase === 'active' && (
-              <span className="bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light">🟢 Live</span>
+              <span className="bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light"><LiveDot className="mr-1" />Live</span>
             )}
           </button>
         ))}

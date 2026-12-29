@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { MomOrDadIcon } from '../components/Icons';
+import { LiveDot, MomOrDadIcon } from '../components/Icons';
 
 export default function AdminMomOrDadList() {
   const { api, adminGet } = useGame();
@@ -61,7 +61,7 @@ export default function AdminMomOrDadList() {
 
   const phaseLabel = phase => {
     if (phase === 'lobby') return { label: 'Lobby', cls: 'bg-wood-pale text-wood-mid border-wood-light/40' };
-    if (phase === 'active') return { label: '🟢 Live', cls: 'bg-sage-pale text-sage border-sage-light' };
+    if (phase === 'active') return { label: <><LiveDot /> Live</>, cls: 'bg-sage-pale text-sage border-sage-light' };
     if (phase === 'leaderboard') return { label: 'Leaderboard', cls: 'bg-honey-pale text-honey border-honey-light' };
     return { label: phase, cls: 'bg-canvas text-sage-mid border-sage-light/30' };
   };

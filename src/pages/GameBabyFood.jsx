@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
-import { BabyFoodIcon } from '../components/Icons';
+import { BabyFoodIcon, CheckCircleIcon, MedalIcon, PartyIcon } from '../components/Icons';
 
 export default function GameBabyFood() {
   const { gameId } = useParams();
@@ -75,12 +75,12 @@ export default function GameBabyFood() {
   if (phase === 'revealed') {
     const sorted = [...(gameState.participants || [])].sort((a, b) => b.totalScore - a.totalScore);
     const top3 = sorted.slice(0, 3);
-    const medals = ['🥇', '🥈', '🥉'];
+    const medals = [<MedalIcon rank={1} className="w-6 h-6" />, <MedalIcon rank={2} className="w-6 h-6" />, <MedalIcon rank={3} className="w-6 h-6" />];
     return (
       <div className="min-h-screen flex flex-col items-center px-4 py-10">
         <div className="w-full bg-sage px-4 py-6 text-center -mx-4 -mt-10 mb-8 shadow-sm"
              style={{ marginLeft: '-1rem', marginRight: '-1rem', paddingLeft: '1rem', paddingRight: '1rem', width: 'calc(100% + 2rem)' }}>
-          <div className="text-3xl mb-1">🎉</div>
+          <div className=" mb-1"><PartyIcon className="w-10 h-10" /></div>
           <h1 className="text-xl font-semibold text-white">Answers Revealed!</h1>
           <p className="text-sage-light text-sm">{gameState.gameName}</p>
         </div>
@@ -154,7 +154,7 @@ export default function GameBabyFood() {
 
       {hasSubmitted ? (
         <div className="text-center px-4 py-10">
-          <div className="text-4xl mb-3">✅</div>
+          <div className=" mb-3"><CheckCircleIcon className="w-12 h-12" /></div>
           <div className="font-semibold text-wood text-lg">Guesses submitted!</div>
           <div className="text-sage-mid text-sm mt-1">Waiting for the host to reveal answers…</div>
           <div className="mt-4 space-y-2 max-w-sm mx-auto">

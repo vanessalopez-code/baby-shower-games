@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
-import { BabyFoodIcon, MomOrDadIcon, PriceIsRightIcon } from '../components/Icons';
+import { BabyFoodIcon, MomOrDadIcon, PriceIsRightIcon, RibbonIcon, UsersIcon } from '../components/Icons';
 
 export default function AdminHub() {
   const navigate = useNavigate();
@@ -51,7 +51,7 @@ export default function AdminHub() {
 
         {/* Shower setup */}
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-5">
-          <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-4">🎀 Shower Details</div>
+          <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-4"><RibbonIcon className="w-5 h-5 mr-1 align-text-bottom" />Shower Details</div>
           <form onSubmit={saveShower} className="space-y-3">
             <div>
               <label className="text-xs text-wood-mid block mb-1">Shower Name</label>
@@ -137,7 +137,7 @@ export default function AdminHub() {
         {/* Players */}
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
           <div className="px-5 py-3 border-b border-sage-light/20">
-            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide">👥 Players ({allPlayers.length})</div>
+            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide"><UsersIcon className="w-5 h-5 mr-1 align-text-bottom" />Players ({allPlayers.length})</div>
           </div>
           {allPlayers.length === 0 ? (
             <div className="px-5 py-6 text-center text-sage-mid text-sm">No players have joined yet.</div>

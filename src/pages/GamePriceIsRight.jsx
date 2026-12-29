@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import Leaderboard from '../components/Leaderboard';
+import { CartIcon, CheckCircleIcon, HourglassIcon, LockIcon, MedalIcon } from '../components/Icons';
 
 export default function GamePriceIsRight() {
   const { gameId } = useParams();
@@ -90,7 +91,7 @@ export default function GamePriceIsRight() {
       <div className="min-h-screen flex flex-col">
         <HomeBar />
         <div className="flex-1 flex flex-col items-center justify-center px-4 text-center">
-          <div className="text-5xl mb-4">⏳</div>
+          <div className=" mb-4"><HourglassIcon className="w-14 h-14" /></div>
           <h1 className="text-xl font-semibold text-wood mb-2">Waiting for the game to start…</h1>
           <p className="text-sage-mid text-sm">The host will start the first round soon!</p>
         </div>
@@ -129,7 +130,7 @@ export default function GamePriceIsRight() {
               {item.imageUrl ? (
                 <img src={item.imageUrl} alt={item.name} className="w-full object-contain max-h-56 bg-honey-pale" />
               ) : (
-                <div className="w-full h-32 bg-honey-pale flex items-center justify-center text-5xl">🛒</div>
+                <div className="w-full h-32 bg-honey-pale flex items-center justify-center "><CartIcon className="w-14 h-14" /></div>
               )}
               <div className="px-4 py-3 border-t border-sage-light/20">
                 <h2 className="font-semibold text-wood text-lg">{item.name}</h2>
@@ -164,12 +165,12 @@ export default function GamePriceIsRight() {
                   onClick={handleSubmit}
                   className="w-full bg-sage hover:bg-sage-mid text-white font-semibold py-4 rounded-full text-base transition"
                 >
-                  Lock In My Guess 🔒
+                  Lock In My Guess <LockIcon className="w-5 h-5 ml-1 align-text-bottom" />
                 </button>
               </div>
             ) : (
               <div className="bg-white rounded-2xl shadow p-6 text-center border border-sage-light/30">
-                <div className="text-4xl mb-2">✅</div>
+                <div className=" mb-2"><CheckCircleIcon className="w-12 h-12" /></div>
                 <p className="text-base font-semibold text-wood">Guess locked in!</p>
                 <p className="text-3xl font-semibold text-sage mt-1">${guess}</p>
                 <p className="text-sm text-sage-mid mt-3">Waiting for the round to end…</p>
@@ -214,7 +215,7 @@ export default function GamePriceIsRight() {
                 {lastResult.imageUrl ? (
                 <img src={lastResult.imageUrl} alt={lastResult.itemName} className="w-full object-contain max-h-40 bg-honey-pale" />
               ) : (
-                <div className="w-full h-24 bg-honey-pale flex items-center justify-center text-4xl">🛒</div>
+                <div className="w-full h-24 bg-honey-pale flex items-center justify-center "><CartIcon className="w-12 h-12" /></div>
               )}
                 <div className="px-4 py-3 flex items-center justify-between border-t border-sage-light/20">
                   <div>
@@ -231,7 +232,7 @@ export default function GamePriceIsRight() {
               const sortedByTotal = [...gameState.participants].sort((a, b) => b.totalScore - a.totalScore);
               const totalRank = {};
               sortedByTotal.forEach((p, i) => { totalRank[p.name] = i; });
-              const trophies = ['🥇', '🥈', '🥉'];
+              const trophies = [<MedalIcon rank={1} className="w-6 h-6" />, <MedalIcon rank={2} className="w-6 h-6" />, <MedalIcon rank={3} className="w-6 h-6" />];
               const totalScoreMap = Object.fromEntries(gameState.participants.map(p => [p.name, p.totalScore]));
 
               return (
@@ -275,7 +276,7 @@ export default function GamePriceIsRight() {
     const lastResult = gameState.itemResults?.[gameState.itemResults.length - 1];
     const sortedByTotal = [...gameState.participants].sort((a, b) => b.totalScore - a.totalScore);
     const totalRank = Object.fromEntries(sortedByTotal.map((p, i) => [p.name, i]));
-    const trophies = ['🥇', '🥈', '🥉'];
+    const trophies = [<MedalIcon rank={1} className="w-6 h-6" />, <MedalIcon rank={2} className="w-6 h-6" />, <MedalIcon rank={3} className="w-6 h-6" />];
     const totalScoreMap = Object.fromEntries(gameState.participants.map(p => [p.name, p.totalScore]));
 
     return (

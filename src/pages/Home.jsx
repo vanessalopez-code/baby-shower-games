@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
-import { BabyFoodIcon, MomOrDadIcon, PriceIsRightIcon } from '../components/Icons';
+import { BabyFoodIcon, LiveDot, MomOrDadIcon, PriceIsRightIcon } from '../components/Icons';
 
 
 export default function Home() {
@@ -58,7 +58,7 @@ export default function Home() {
                 {pirGames.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-1">
                     {pirGames.some(g => g.phase === 'active') && (
-                      <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light">🟢 Live now</span>
+                      <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light"><LiveDot className="mr-1" />Live now</span>
                     )}
                     <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
                       {pirGames.length} game{pirGames.length !== 1 ? 's' : ''}
@@ -85,7 +85,7 @@ export default function Home() {
                 {modGames.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-1">
                     {modGames.some(g => g.phase === 'active') && (
-                      <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light">🟢 Live now</span>
+                      <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light"><LiveDot className="mr-1" />Live now</span>
                     )}
                     <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
                       {modGames.length} game{modGames.length !== 1 ? 's' : ''}
@@ -112,7 +112,7 @@ export default function Home() {
                 {bfGames.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-1">
                     {bfGames.some(g => g.phase === 'active') && (
-                      <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light">🟢 Live now</span>
+                      <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light"><LiveDot className="mr-1" />Live now</span>
                     )}
                     <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
                       {bfGames.length} game{bfGames.length !== 1 ? 's' : ''}

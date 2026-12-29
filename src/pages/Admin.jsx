@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
+import { SettingsIcon } from '../components/Icons';
 
 const API_BASE = /localhost|127\.0\.0\.1|192\.168\./.test(window.location.hostname)
   ? `http://${window.location.hostname}:3001`
@@ -43,7 +44,7 @@ export default function Admin() {
     <div className="min-h-screen bg-canvas flex items-center justify-center px-4">
       <div className="bg-white rounded-2xl shadow p-8 w-full max-w-sm border border-sage-light/30">
         <div className="text-center mb-6">
-          <div className="w-14 h-14 rounded-full bg-sage-pale flex items-center justify-center text-2xl mx-auto mb-3">⚙️</div>
+          <div className="w-14 h-14 rounded-full bg-sage-pale flex items-center justify-center  mx-auto mb-3"><SettingsIcon className="w-9 h-9" /></div>
           <h1 className="text-xl font-semibold text-wood">Admin Login</h1>
         </div>
         <form onSubmit={handleLogin}>

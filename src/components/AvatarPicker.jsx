@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import PlayerAvatar from './PlayerAvatar';
+import { CameraIcon, FolderIcon, SmileIcon } from './Icons';
 
 const EMOJIS = [
   '👶','🍼','🌸','🌺','🌻','🌟','⭐','🎀',
@@ -46,7 +47,7 @@ export default function AvatarPicker({ avatar, onChange }) {
     <div className="bg-white rounded-2xl border border-sage-light/40 shadow-sm p-3 mt-2">
       {/* Tab bar */}
       <div className="flex gap-1 mb-3">
-        {[['emoji', '😊 Emoji'], ['camera', '📷 Selfie'], ['upload', '📁 Upload']].map(([key, label]) => (
+        {[['emoji', <SmileIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Emoji'], ['camera', <CameraIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Selfie'], ['upload', <FolderIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Upload']].map(([key, icon, label]) => (
           <button
             key={key}
             onClick={() => setTab(key)}
@@ -54,7 +55,7 @@ export default function AvatarPicker({ avatar, onChange }) {
               tab === key ? 'bg-sage text-white' : 'bg-sage-pale text-sage-mid hover:bg-sage-light/40'
             }`}
           >
-            {label}
+            {icon}{label}
           </button>
         ))}
       </div>
@@ -94,7 +95,7 @@ export default function AvatarPicker({ avatar, onChange }) {
             onClick={() => (tab === 'camera' ? cameraRef : uploadRef).current?.click()}
             className="bg-sage hover:bg-sage-mid text-white text-sm font-semibold px-5 py-2 rounded-full transition"
           >
-            {tab === 'camera' ? '📷 Take a selfie' : '📁 Choose photo'}
+            {tab === 'camera' ? <><CameraIcon className="w-5 h-5 mr-1 align-text-bottom" />Take a selfie</> : <><FolderIcon className="w-5 h-5 mr-1 align-text-bottom" />Choose photo</>}
           </button>
           <p className="text-xs text-wood-light">Your photo is resized and stored only on your device</p>
         </div>

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { MomOrDadIcon } from '../components/Icons';
+import { HourglassIcon, LiveDot, MomOrDadIcon } from '../components/Icons';
 
 export default function GameSelectMomOrDad() {
   const { availableGames, playerName } = useGame();
@@ -20,7 +20,7 @@ export default function GameSelectMomOrDad() {
   const modGames = availableGames.filter(g => g.gameType === 'mom-or-dad');
 
   const phaseLabel = phase => {
-    if (phase === 'active') return { label: '🟢 Live now', cls: 'bg-sage-pale text-sage border-sage-light' };
+    if (phase === 'active') return { label: <><LiveDot /> Live now</>, cls: 'bg-sage-pale text-sage border-sage-light' };
     if (phase === 'leaderboard') return { label: 'Leaderboard', cls: 'bg-honey-pale text-honey border-honey-light' };
     return { label: 'Waiting to start', cls: 'bg-wood-pale text-wood-mid border-wood-light/40' };
   };
@@ -43,7 +43,7 @@ export default function GameSelectMomOrDad() {
 
           {modGames.length === 0 ? (
             <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-10 text-center">
-              <div className="text-4xl mb-3">⏳</div>
+              <div className=" mb-3"><HourglassIcon className="w-12 h-12" /></div>
               <p className="font-semibold text-wood mb-1">No games available yet</p>
               <p className="text-sage-mid text-sm">The host will create a game soon!</p>
             </div>

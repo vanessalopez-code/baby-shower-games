@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from './PlayerAvatar';
 import AvatarPicker from './AvatarPicker';
+import { UserIcon } from './Icons';
 
 export default function AppHeader() {
   const { playerName, joinGame, avatar, setAvatar, showerConfig } = useGame();
@@ -38,9 +39,7 @@ export default function AppHeader() {
             </div>
           </button>
         ) : (
-          <div className="w-10 h-10 rounded-full ring-2 ring-oat bg-sage-pale flex items-center justify-center text-sage-mid text-lg flex-shrink-0">
-            👤
-          </div>
+          <div className="w-10 h-10 rounded-full ring-2 ring-oat bg-sage-pale flex items-center justify-center text-sage-mid  flex-shrink-0"><UserIcon className="w-6 h-6" /></div>
         )}
       </div>
 

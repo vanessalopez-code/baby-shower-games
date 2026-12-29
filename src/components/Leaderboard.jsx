@@ -1,7 +1,7 @@
 import PlayerAvatar from './PlayerAvatar';
-import { LeaderboardIcon } from './Icons';
+import { LeaderboardIcon, MedalIcon } from './Icons';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDALS = [<MedalIcon rank={1} className="w-6 h-6" />, <MedalIcon rank={2} className="w-6 h-6" />, <MedalIcon rank={3} className="w-6 h-6" />];
 
 export default function Leaderboard({ participants, playerName }) {
   const sorted = [...participants].sort((a, b) => b.totalScore - a.totalScore);

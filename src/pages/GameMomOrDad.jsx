@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
-import { LeaderboardIcon, MomOrDadIcon } from '../components/Icons';
+import { CrownIcon, DadIcon, LeaderboardIcon, MedalIcon, MomIcon, MomOrDadIcon, PartyIcon } from '../components/Icons';
 
 export default function GameMomOrDad() {
   const { gameId } = useParams();
@@ -120,7 +120,7 @@ export default function GameMomOrDad() {
         {myGuess ? (
           <div className="text-center space-y-3">
             <div className={`inline-block px-6 py-4 rounded-2xl font-bold text-xl ${myGuess === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-              You picked {myGuess === 'mom' ? '👩 Mom' : '👨 Dad'}
+              You picked {myGuess === 'mom' ? <><MomIcon className="w-6 h-6 mr-1 align-text-bottom" />Mom</> : <><DadIcon className="w-6 h-6 mr-1 align-text-bottom" />Dad</>}
             </div>
             <p className="text-sage-mid text-sm">Waiting for others…</p>
             <div className="text-xs text-sage-mid">
@@ -133,13 +133,13 @@ export default function GameMomOrDad() {
               onClick={() => handleGuess('mom')}
               className="flex-1 bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-bold text-2xl py-10 rounded-2xl border-2 border-pink-300 transition"
             >
-              👩<br /><span className="text-lg">Mom</span>
+              <MomIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">Mom</span>
             </button>
             <button
               onClick={() => handleGuess('dad')}
               className="flex-1 bg-blue-100 hover:bg-blue-200 active:scale-95 text-blue-700 font-bold text-2xl py-10 rounded-2xl border-2 border-blue-300 transition"
             >
-              👨<br /><span className="text-lg">Dad</span>
+              <DadIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">Dad</span>
             </button>
           </div>
         )}
@@ -162,12 +162,12 @@ export default function GameMomOrDad() {
         {winner && (
           <div className="w-full max-w-sm mb-6">
             <div className={`rounded-2xl shadow-lg p-6 text-center border-2 ${isWinner ? 'bg-sage text-white border-sage-mid' : 'bg-white border-sage-light'}`}>
-              <div className="text-4xl mb-2">👑</div>
+              <div className=" mb-2"><CrownIcon className="w-12 h-12" /></div>
               <div className={`text-2xl font-bold mb-1 ${isWinner ? 'text-white' : 'text-wood'}`}>{winner.name}</div>
               <div className={`text-lg font-semibold ${isWinner ? 'text-sage-light' : 'text-sage'}`}>
                 {winner.totalScore}{totalQuestions > 0 ? ` / ${totalQuestions}` : ''} correct
               </div>
-              {isWinner && <div className="text-white/80 text-sm mt-2">That's you! 🎉</div>}
+              {isWinner && <div className="text-white/80 text-sm mt-2">That's you! <PartyIcon className="w-5 h-5 align-text-bottom" /></div>}
             </div>
           </div>
         )}
@@ -178,7 +178,7 @@ export default function GameMomOrDad() {
             {sortedPlayers.map((p, i) => (
               <div key={p.name} className="flex items-center gap-3">
                 <span className={`text-base w-6 text-center flex-shrink-0 ${i === 0 ? 'text-xl' : 'text-sm text-sage-mid font-bold'}`}>
-                  {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}
+                  {i < 3 ? <MedalIcon rank={i + 1} className="w-6 h-6" /> : i + 1}
                 </span>
                 <PlayerAvatar avatar={p.avatar} size="sm" />
                 <span className={`flex-1 ${p.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>{p.name}</span>
@@ -199,7 +199,7 @@ export default function GameMomOrDad() {
     return (
       <div className="min-h-screen px-4 py-6 space-y-5">
         <div className="text-center">
-          <div className="text-3xl mb-1">🎉</div>
+          <div className=" mb-1"><PartyIcon className="w-10 h-10" /></div>
           <h2 className="text-xl font-semibold text-wood">{gameState?.gameName}</h2>
           {totalQuestions > 0 && (
             <p className="text-xs text-sage-mid mt-1">Question {currentQIndex + 1} of {totalQuestions}</p>
@@ -211,14 +211,14 @@ export default function GameMomOrDad() {
             <div className="text-xs font-semibold text-sage-mid uppercase tracking-wide">Answer</div>
             <p className="font-semibold text-wood">{lastResult.text}</p>
             <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-lg ${lastResult.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-              {lastResult.answer === 'mom' ? '👩 Mom' : '👨 Dad'}
+              {lastResult.answer === 'mom' ? <><MomIcon className="w-5 h-5 mr-1 align-text-bottom" />Mom</> : <><DadIcon className="w-5 h-5 mr-1 align-text-bottom" />Dad</>}
               <span className="text-sm font-normal ml-1">was correct!</span>
             </div>
             <div className="space-y-2 mt-2">
               {lastResult.guesses.map(g => (
                 <div key={g.name} className="flex items-center gap-3 text-sm">
                   <span className={`text-base ${g.correct ? '' : 'opacity-40'}`}>
-                    {g.guess === 'mom' ? '👩' : '👨'}
+                    {g.guess === 'mom' ? <MomIcon className="w-6 h-6" /> : <DadIcon className="w-6 h-6" />}
                   </span>
                   <span className={`flex-1 ${g.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>{g.name}</span>
                   {g.correct

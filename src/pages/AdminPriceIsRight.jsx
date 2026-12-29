@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { AddItemIcon, PhotoUploadIcon } from '../components/Icons';
+import { AddItemIcon, BookmarkIcon, CartIcon, EditIcon, EmptyBoxIcon, LibraryIcon, PhotoUploadIcon, TrashIcon } from '../components/Icons';
 
 export default function AdminPriceIsRight() {
   const { gameId } = useParams();
@@ -359,7 +359,7 @@ export default function AdminPriceIsRight() {
                     </button>
                   )}
                   <button onClick={handleReset} className="bg-red-50 hover:bg-red-100 text-red-400 border border-red-200 px-4 py-2 rounded-xl font-semibold text-sm transition">
-                    🗑 Reset All
+                    <TrashIcon className="w-5 h-5 mr-1 align-text-bottom" />Reset All
                   </button>
                 </div>
               </div>
@@ -404,7 +404,7 @@ export default function AdminPriceIsRight() {
             className="w-full px-5 py-4 flex items-center justify-between hover:bg-sage-pale transition"
           >
             <div className="flex items-center gap-3">
-              <span className="text-lg">📚</span>
+              <LibraryIcon className="w-7 h-7" />
               <div className="text-left">
                 <div className="font-semibold text-wood text-sm">Browse Item Library</div>
                 <div className="text-xs text-sage-mid">{library.length} saved item{library.length !== 1 ? 's' : ''}</div>
@@ -417,8 +417,8 @@ export default function AdminPriceIsRight() {
             <div className="border-t border-sage-light/20 p-4 space-y-3">
               {library.length === 0 ? (
                 <div className="text-center py-6 text-sage-mid text-sm">
-                  <div className="text-3xl mb-2">📭</div>
-                  No items saved yet. Use the <strong className="text-wood">💾</strong> button on any game item below to save it.
+                  <div className=" mb-2"><EmptyBoxIcon className="w-10 h-10" /></div>
+                  No items saved yet. Use the <strong className="text-wood"><BookmarkIcon className="w-4 h-4 align-text-bottom" /></strong> button on any game item below to save it.
                 </div>
               ) : (
                 <>
@@ -483,7 +483,7 @@ export default function AdminPriceIsRight() {
                               {item.imageUrl ? (
                                 <img src={item.imageUrl} alt={item.name} className="w-10 h-10 object-cover rounded-lg flex-shrink-0" />
                               ) : (
-                                <div className="w-10 h-10 rounded-lg bg-honey-pale flex items-center justify-center text-xl flex-shrink-0">🛒</div>
+                                <div className="w-10 h-10 rounded-lg bg-honey-pale flex items-center justify-center  flex-shrink-0"><CartIcon className="w-7 h-7" /></div>
                               )}
                               <div className="flex-1 min-w-0">
                                 <div className="font-semibold text-wood text-sm truncate">{item.name}</div>
@@ -494,7 +494,7 @@ export default function AdminPriceIsRight() {
                                 onClick={e => { e.stopPropagation(); handleEditLibItem(item); }}
                                 className="text-sage-mid hover:text-sage text-sm transition flex-shrink-0"
                                 title="Edit"
-                              >✏️</button>
+                              ><EditIcon className="w-5 h-5" /></button>
                               <button
                                 onClick={e => { e.stopPropagation(); handleDeleteFromLibrary(item.id); }}
                                 className="text-red-200 hover:text-red-400 text-sm transition flex-shrink-0 ml-1"
@@ -607,7 +607,7 @@ export default function AdminPriceIsRight() {
                     {item.imageUrl ? (
                       <img src={item.imageUrl} alt={item.name} className="w-10 h-10 object-cover rounded-lg flex-shrink-0" />
                     ) : (
-                      <div className="w-10 h-10 rounded-lg bg-honey-pale flex items-center justify-center text-xl flex-shrink-0">🛒</div>
+                      <div className="w-10 h-10 rounded-lg bg-honey-pale flex items-center justify-center  flex-shrink-0"><CartIcon className="w-7 h-7" /></div>
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-wood text-sm truncate">{item.name}</div>
@@ -617,13 +617,13 @@ export default function AdminPriceIsRight() {
                     {isDone && <span className="text-xs text-sage-mid border border-sage-light/30 px-2 py-0.5 rounded-full flex-shrink-0">Done</span>}
                     {/* Save to Library */}
                     {library.some(l => l.name.toLowerCase() === item.name.toLowerCase()) ? (
-                      <span className="text-xs text-sage-mid flex-shrink-0" title="Already in library">📚</span>
+                      <span className="text-xs text-sage-mid flex-shrink-0" title="Already in library"><LibraryIcon className="w-5 h-5" /></span>
                     ) : (
                       <button
                         onClick={() => handleSaveToLibrary(item)}
                         className="text-sage-mid hover:text-sage text-sm transition flex-shrink-0"
                         title="Save to Library"
-                      >💾</button>
+                      ><BookmarkIcon className="w-5 h-5" /></button>
                     )}
                     {draggable && (
                       <button onClick={() => handleDelete(item.id)} className="text-red-300 hover:text-red-500 text-sm transition flex-shrink-0">✕</button>

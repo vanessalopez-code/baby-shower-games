@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import { BabyFoodIcon, FlagIcon, PartyIcon } from '../components/Icons';
 
 export default function AdminBabyFood() {
   const { gameId } = useParams();
@@ -91,7 +92,7 @@ export default function AdminBabyFood() {
               disabled={foods.length === 0}
               className="w-full bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3 rounded-full transition"
             >
-              🍼 Start Game ({foods.length} food{foods.length !== 1 ? 's' : ''})
+              <BabyFoodIcon className="w-5 h-5 mr-1 align-text-bottom" />Start Game ({foods.length} food{foods.length !== 1 ? 's' : ''})
             </button>
           </div>
         )}
@@ -104,14 +105,14 @@ export default function AdminBabyFood() {
               onClick={endGame}
               className="w-full bg-wood hover:bg-wood-mid text-white font-semibold py-3 rounded-full transition"
             >
-              🏁 End Game & Reveal Answers
+              <FlagIcon className="w-5 h-5 mr-1 align-text-bottom" />End Game & Reveal Answers
             </button>
           </div>
         )}
 
         {phase === 'revealed' && (
           <div className="bg-white rounded-2xl shadow p-4 border border-sage-light/30 text-center">
-            <div className="text-2xl mb-1">🎉</div>
+            <div className=" mb-1"><PartyIcon className="w-9 h-9" /></div>
             <div className="font-semibold text-wood">Game complete! Answers revealed.</div>
           </div>
         )}

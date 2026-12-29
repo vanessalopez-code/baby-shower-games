@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import { DadIcon, LeaderboardIcon, LiveDot, MomIcon, PointerIcon, TimerIcon } from '../components/Icons';
 
 export default function AdminMomOrDad() {
   const { gameId } = useParams();
@@ -91,7 +92,7 @@ export default function AdminMomOrDad() {
             phase === 'leaderboard' ? 'bg-honey-pale text-honey border-honey-light' :
             'bg-wood-pale text-wood-mid border-wood-light/40'
           }`}>
-            {phase === 'active' ? '🟢 Live' : phase === 'leaderboard' ? 'Leaderboard' : 'Lobby'}
+            {phase === 'active' ? <><LiveDot /> Live</> : phase === 'leaderboard' ? 'Leaderboard' : 'Lobby'}
           </span>
           <span className="text-xs text-sage-mid">{participants.length} players</span>
         </div>
@@ -150,7 +151,7 @@ export default function AdminMomOrDad() {
               onClick={endGame}
               className="w-full bg-sage hover:bg-sage-mid text-white font-semibold py-3 rounded-full transition text-sm"
             >
-              🏆 Show Final Results
+              <LeaderboardIcon className="w-5 h-5 mr-1 align-text-bottom" />Show Final Results
             </button>
           )}
           {questions.length === 0 && (
@@ -192,14 +193,14 @@ export default function AdminMomOrDad() {
                     onClick={() => setNewAnswer('mom')}
                     className={`flex-1 py-3 rounded-xl font-bold text-base transition border-2 ${newAnswer === 'mom' ? 'bg-pink-100 border-pink-400 text-pink-700' : 'bg-canvas border-sage-light text-sage-mid hover:bg-pink-50'}`}
                   >
-                    👩 Mom
+                    <MomIcon className="w-5 h-5 mr-1 align-text-bottom" />Mom
                   </button>
                   <button
                     type="button"
                     onClick={() => setNewAnswer('dad')}
                     className={`flex-1 py-3 rounded-xl font-bold text-base transition border-2 ${newAnswer === 'dad' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'bg-canvas border-sage-light text-sage-mid hover:bg-blue-50'}`}
                   >
-                    👨 Dad
+                    <DadIcon className="w-5 h-5 mr-1 align-text-bottom" />Dad
                   </button>
                 </div>
               </div>
@@ -236,7 +237,7 @@ export default function AdminMomOrDad() {
                       <div className={`font-medium text-wood text-sm ${isCurrent ? 'text-sage' : ''}`}>{q.text}</div>
                       <div className="flex items-center gap-2 mt-1">
                         <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${q.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                          {q.answer === 'mom' ? '👩 Mom' : '👨 Dad'}
+                          {q.answer === 'mom' ? <><MomIcon className="w-4 h-4 mr-1 align-text-bottom" />Mom</> : <><DadIcon className="w-4 h-4 mr-1 align-text-bottom" />Dad</>}
                         </span>
                         {isCurrent && <span className="text-xs text-sage font-semibold">▶ Current</span>}
                         {done && <span className="text-xs text-sage-mid">✓ Done</span>}
@@ -271,7 +272,7 @@ export default function AdminMomOrDad() {
                   onClick={() => setSettings(s => ({ ...s, timerMode: mode }))}
                   className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition border-2 ${settings.timerMode === mode ? 'bg-sage text-white border-sage' : 'bg-canvas text-wood-mid border-sage-light hover:bg-sage-pale'}`}
                 >
-                  {mode === 'auto' ? '⏱ Auto' : '🖱 Manual'}
+                  {mode === 'auto' ? <><TimerIcon className="w-5 h-5 mr-1 align-text-bottom" />Auto</> : <><PointerIcon className="w-5 h-5 mr-1 align-text-bottom" />Manual</>}
                 </button>
               ))}
             </div>

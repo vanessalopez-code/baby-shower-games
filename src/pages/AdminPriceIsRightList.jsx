@@ -61,7 +61,7 @@ export default function AdminPriceIsRightList() {
   const phaseLabel = phase => {
     if (phase === 'lobby') return { label: 'Lobby', cls: 'bg-wood-pale text-wood-mid border-wood-light/40' };
     if (phase === 'active') return { label: '🟢 Live', cls: 'bg-sage-pale text-sage border-sage-light' };
-    if (phase === 'leaderboard') return { label: 'Leaderboard', cls: 'bg-skyblue-pale text-skyblue border-skyblue-light' };
+    if (phase === 'leaderboard') return { label: 'Leaderboard', cls: 'bg-honey-pale text-honey border-honey-light' };
     return { label: phase, cls: 'bg-canvas text-sage-mid border-sage-light/30' };
   };
 

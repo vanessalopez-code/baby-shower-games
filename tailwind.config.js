@@ -4,10 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        sage:    { DEFAULT: '#6B9B76', mid: '#8FB99A', light: '#C4DAC8', pale: '#EDF4EF' },
-        skyblue: { DEFAULT: '#7AAFC4', light: '#B8D7E5', pale: '#E8F3F8' },
-        wood:    { DEFAULT: '#7A5C3A', mid: '#A07850', light: '#C9A87A', pale: '#F5EDE0' },
-        canvas:  '#F7F5F1',
+        sage:  { DEFAULT: '#8CA88E', mid: '#7A9B7C', light: '#BCCFBD', pale: '#EEF4EF' },
+        honey: { DEFAULT: '#F0D08A', light: '#F5DFA3', pale: '#FDF7E8' },
+        wood:  { DEFAULT: '#2D362C', mid: '#4A5649', light: '#8A9689', pale: '#EADEC9' },
+        canvas: '#F9F6F0',
+        oat:   '#EADEC9',
+      },
+      fontFamily: {
+        display: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
       },
     },
   },

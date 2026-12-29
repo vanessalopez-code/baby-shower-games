@@ -45,7 +45,7 @@ export default function AdminHub() {
     <div className="min-h-screen bg-canvas">
       <div className="bg-white shadow-sm px-4 py-3 flex items-center justify-between sticky top-0 z-10 border-b border-sage-light/30">
         <div>
-          <div className="font-semibold text-wood text-base">Oh Baby! Admin</div>
+          <div className="font-black text-sage text-base" style={{ fontFamily: 'Fraunces, Georgia, serif' }}>binkk <span className="text-honey text-sm">✦</span></div>
           <div className="text-xs text-sage-mid">{showerConfig.name || 'Set up your shower below'}</div>
         </div>
         <div className="flex gap-3 items-center">

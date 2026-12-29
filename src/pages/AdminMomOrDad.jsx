@@ -88,7 +88,7 @@ export default function AdminMomOrDad() {
         <div className="flex gap-2 items-center">
           <span className={`text-xs px-2 py-0.5 rounded-full border font-semibold ${
             phase === 'active' ? 'bg-sage-pale text-sage border-sage-light' :
-            phase === 'leaderboard' ? 'bg-skyblue-pale text-skyblue border-skyblue-light' :
+            phase === 'leaderboard' ? 'bg-honey-pale text-honey border-honey-light' :
             'bg-wood-pale text-wood-mid border-wood-light/40'
           }`}>
             {phase === 'active' ? '🟢 Live' : phase === 'leaderboard' ? 'Leaderboard' : 'Lobby'}
@@ -114,8 +114,8 @@ export default function AdminMomOrDad() {
           )}
 
           {phase === 'leaderboard' && questionResults.length > 0 && (
-            <div className="bg-skyblue-pale rounded-xl p-4 border border-skyblue-light">
-              <div className="text-xs font-semibold text-skyblue uppercase tracking-wide mb-1">Last Question Result</div>
+            <div className="bg-honey-pale rounded-xl p-4 border border-honey-light">
+              <div className="text-xs font-semibold text-honey uppercase tracking-wide mb-1">Last Question Result</div>
               <div className="font-semibold text-wood">{questionResults[questionResults.length - 1].text}</div>
               <div className="text-sm text-sage-mid mt-1">
                 Answer: <span className="font-semibold capitalize">{questionResults[questionResults.length - 1].answer}</span>

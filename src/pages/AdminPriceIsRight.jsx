@@ -326,16 +326,16 @@ export default function AdminPriceIsRight() {
                   <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
                     phase === 'active'      ? 'bg-sage-pale text-sage border-sage-light' :
                     phase === 'results'     ? 'bg-wood-pale text-wood-mid border-wood-light/40' :
-                    'bg-skyblue-pale text-skyblue border-skyblue-light'
+                    'bg-honey-pale text-honey border-honey-light'
                   }`}>{phase}</span>
-                  <span className="px-3 py-1 bg-skyblue-pale text-skyblue border border-skyblue-light rounded-full text-xs font-semibold">
+                  <span className="px-3 py-1 bg-honey-pale text-honey border border-honey-light rounded-full text-xs font-semibold">
                     Item {currentItemIndex + 1} of {items.length}
                   </span>
                   <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
                     timerMode === 'all-guessed' && phase === 'active'
                       ? guessedCount === totalForMode
                         ? 'bg-sage-pale text-sage border-sage-light'
-                        : 'bg-skyblue-pale text-skyblue border-skyblue-light'
+                        : 'bg-honey-pale text-honey border-honey-light'
                       : 'bg-wood-pale text-wood-mid border-wood-light/40'
                   }`}>
                     {guessedCount}/{totalForMode} guessed{timerMode === 'all-guessed' && phase === 'active' ? (guessedCount === totalForMode ? ' ✓' : ' — waiting') : ''}
@@ -372,7 +372,7 @@ export default function AdminPriceIsRight() {
                   setSettingsSaved(true);
                   setTimeout(() => setSettingsSaved(false), 2000);
                 }}
-                className="flex-1 bg-skyblue-pale hover:bg-skyblue-light/40 text-skyblue border border-skyblue-light font-semibold py-2.5 rounded-full text-sm transition"
+                className="flex-1 bg-honey-pale hover:bg-honey-light/40 text-honey border border-honey-light font-semibold py-2.5 rounded-full text-sm transition"
               >Save Settings</button>
               {settingsSaved && <span className="text-sm text-sage font-medium">✓ Saved</span>}
             </div>
@@ -482,7 +482,7 @@ export default function AdminPriceIsRight() {
                               {item.imageUrl ? (
                                 <img src={item.imageUrl} alt={item.name} className="w-10 h-10 object-cover rounded-lg flex-shrink-0" />
                               ) : (
-                                <div className="w-10 h-10 rounded-lg bg-skyblue-pale flex items-center justify-center text-xl flex-shrink-0">🛒</div>
+                                <div className="w-10 h-10 rounded-lg bg-honey-pale flex items-center justify-center text-xl flex-shrink-0">🛒</div>
                               )}
                               <div className="flex-1 min-w-0">
                                 <div className="font-semibold text-wood text-sm truncate">{item.name}</div>
@@ -597,7 +597,7 @@ export default function AdminPriceIsRight() {
                     onDragEnd={handleDragEnd}
                     className={`flex items-center gap-3 px-4 py-3 transition ${
                       isCurrent ? 'bg-sage-pale' :
-                      dragOverIndex === i && dragIndex !== i ? 'bg-skyblue-pale' :
+                      dragOverIndex === i && dragIndex !== i ? 'bg-honey-pale' :
                       dragIndex === i ? 'opacity-40' : ''
                     }`}
                   >
@@ -606,7 +606,7 @@ export default function AdminPriceIsRight() {
                     {item.imageUrl ? (
                       <img src={item.imageUrl} alt={item.name} className="w-10 h-10 object-cover rounded-lg flex-shrink-0" />
                     ) : (
-                      <div className="w-10 h-10 rounded-lg bg-skyblue-pale flex items-center justify-center text-xl flex-shrink-0">🛒</div>
+                      <div className="w-10 h-10 rounded-lg bg-honey-pale flex items-center justify-center text-xl flex-shrink-0">🛒</div>
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-wood text-sm truncate">{item.name}</div>

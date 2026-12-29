@@ -22,14 +22,16 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-canvas flex flex-col items-center px-4 py-10">
       {/* Header */}
-      <div className="w-full bg-sage px-4 py-6 text-center -mx-4 -mt-10 mb-8 shadow-sm"
+      <div className="w-full bg-sage px-4 py-8 text-center -mx-4 -mt-10 mb-8"
            style={{ marginLeft: '-1rem', marginRight: '-1rem', paddingLeft: '1rem', paddingRight: '1rem', width: 'calc(100% + 2rem)' }}>
-        <div className="text-4xl mb-2">👶</div>
-        <h1 className="text-2xl font-semibold text-white">Oh Baby!</h1>
+        <div className="flex items-center justify-center gap-2 mb-1">
+          <h1 className="text-4xl font-black text-oat leading-none" style={{ fontFamily: 'Fraunces, Georgia, serif' }}>binkk</h1>
+          <span className="text-honey text-2xl leading-none" style={{ lineHeight: 1 }}>✦</span>
+        </div>
         {showerConfig.name ? (
-          <p className="text-sage-light text-sm mt-1">{showerConfig.name}</p>
+          <p className="text-sage-light text-sm mt-1.5">{showerConfig.name}</p>
         ) : (
-          <p className="text-sage-light text-sm mt-1">Welcome to the party!</p>
+          <p className="text-sage-light text-sm mt-1.5">baby shower games</p>
         )}
       </div>
 

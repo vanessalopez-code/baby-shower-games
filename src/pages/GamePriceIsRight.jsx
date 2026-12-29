@@ -127,9 +127,9 @@ export default function GamePriceIsRight() {
             {/* Item card */}
             <div className="bg-white rounded-2xl shadow overflow-hidden mb-4 border border-sage-light/30">
               {item.imageUrl ? (
-                <img src={item.imageUrl} alt={item.name} className="w-full object-contain max-h-56 bg-skyblue-pale" />
+                <img src={item.imageUrl} alt={item.name} className="w-full object-contain max-h-56 bg-honey-pale" />
               ) : (
-                <div className="w-full h-32 bg-skyblue-pale flex items-center justify-center text-5xl">🛒</div>
+                <div className="w-full h-32 bg-honey-pale flex items-center justify-center text-5xl">🛒</div>
               )}
               <div className="px-4 py-3 border-t border-sage-light/20">
                 <h2 className="font-semibold text-wood text-lg">{item.name}</h2>
@@ -212,9 +212,9 @@ export default function GamePriceIsRight() {
             {lastResult && (
               <div className="bg-white rounded-2xl shadow overflow-hidden mb-4 border border-sage-light/30">
                 {lastResult.imageUrl ? (
-                <img src={lastResult.imageUrl} alt={lastResult.itemName} className="w-full object-contain max-h-40 bg-skyblue-pale" />
+                <img src={lastResult.imageUrl} alt={lastResult.itemName} className="w-full object-contain max-h-40 bg-honey-pale" />
               ) : (
-                <div className="w-full h-24 bg-skyblue-pale flex items-center justify-center text-4xl">🛒</div>
+                <div className="w-full h-24 bg-honey-pale flex items-center justify-center text-4xl">🛒</div>
               )}
                 <div className="px-4 py-3 flex items-center justify-between border-t border-sage-light/20">
                   <div>
@@ -242,7 +242,7 @@ export default function GamePriceIsRight() {
                       const trophy = trophies[totalRank[g.name]];
                       const totalPts = totalScoreMap[g.name] ?? 0;
                       return (
-                        <div key={g.name} className={`flex items-center gap-2 p-2 rounded-xl ${g.name === playerName ? 'bg-skyblue-pale' : ''}`}>
+                        <div key={g.name} className={`flex items-center gap-2 p-2 rounded-xl ${g.name === playerName ? 'bg-honey-pale' : ''}`}>
                           <span className="text-sage-mid text-xs w-4 shrink-0">{i + 1}</span>
                           <span className="text-base w-5 shrink-0">{trophy || ''}</span>
                           <span className="flex-1 font-semibold text-wood text-sm min-w-0 truncate">
@@ -300,7 +300,7 @@ export default function GamePriceIsRight() {
                     const trophy = trophies[totalRank[g.name]];
                     const totalPts = totalScoreMap[g.name] ?? 0;
                     return (
-                      <div key={g.name} className={`flex items-center gap-2 p-2 rounded-xl ${g.name === playerName ? 'bg-skyblue-pale' : ''}`}>
+                      <div key={g.name} className={`flex items-center gap-2 p-2 rounded-xl ${g.name === playerName ? 'bg-honey-pale' : ''}`}>
                         <span className="text-sage-mid text-xs w-4 shrink-0">{i + 1}</span>
                         <span className="text-base w-5 shrink-0">{trophy || ''}</span>
                         <span className="flex-1 font-semibold text-wood text-sm min-w-0 truncate">

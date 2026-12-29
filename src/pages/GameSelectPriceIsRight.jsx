@@ -20,7 +20,7 @@ export default function GameSelectPriceIsRight() {
 
   const phaseLabel = phase => {
     if (phase === 'active') return { label: '🟢 Live now', cls: 'bg-sage-pale text-sage border-sage-light' };
-    if (phase === 'leaderboard') return { label: 'Leaderboard', cls: 'bg-skyblue-pale text-skyblue border-skyblue-light' };
+    if (phase === 'leaderboard') return { label: 'Leaderboard', cls: 'bg-honey-pale text-honey border-honey-light' };
     return { label: 'Waiting to start', cls: 'bg-wood-pale text-wood-mid border-wood-light/40' };
   };
 

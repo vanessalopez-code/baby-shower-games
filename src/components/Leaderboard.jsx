@@ -20,7 +20,7 @@ export default function Leaderboard({ participants, playerName }) {
               key={p.name}
               className={`flex items-center gap-3 p-3 rounded-xl ${
                 p.name === playerName
-                  ? 'bg-skyblue-pale border border-skyblue-light'
+                  ? 'bg-honey-pale border border-honey-light'
                   : i === 0
                   ? 'bg-wood-pale border border-wood-light/40'
                   : 'bg-canvas border border-sage-light/20'
@@ -30,10 +30,10 @@ export default function Leaderboard({ participants, playerName }) {
               <PlayerAvatar avatar={p.avatar} size="sm" />
               <span className="flex-1 font-semibold text-wood min-w-0 truncate">
                 {p.name}{' '}
-                {p.name === playerName && <span className="text-xs text-skyblue font-normal">(you)</span>}
+                {p.name === playerName && <span className="text-xs text-honey font-normal">(you)</span>}
               </span>
               <div className="text-right flex-shrink-0">
-                <span className={`text-lg font-bold ${i === 0 ? 'text-wood-mid' : p.name === playerName ? 'text-skyblue' : 'text-sage'}`}>
+                <span className={`text-lg font-bold ${i === 0 ? 'text-wood-mid' : p.name === playerName ? 'text-honey' : 'text-sage'}`}>
                   {p.totalScore}
                 </span>
                 <span className="text-xs text-sage-mid ml-1">pts</span>

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from './PlayerAvatar';
 import AvatarPicker from './AvatarPicker';
@@ -8,7 +7,6 @@ import { UserIcon } from './Icons';
 export default function AppHeader() {
   const { playerName, joinGame, avatar, setAvatar, showerConfig } = useGame();
   const joined = !!playerName;
-  const { pathname } = useLocation();
 
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [editName, setEditName] = useState('');
@@ -27,12 +25,13 @@ export default function AppHeader() {
 
   return (
     <>
-      <div className="w-full flex items-center justify-between px-4 pt-4 pb-2 relative">
-        <img src="/logo.webp" alt="binkk" className="h-14 w-auto" />
-
-        {showerConfig.name && pathname !== '/' && (
-          <p className="text-sage text-xs font-medium absolute left-1/2 -translate-x-1/2">{showerConfig.name}</p>
-        )}
+      <div className="w-full flex items-start justify-between gap-3 px-4 pt-4 pb-2">
+        <div className="min-w-0">
+          <img src="/logo.webp" alt="binkk" className="h-14 w-auto" />
+          {showerConfig.name && (
+            <p className="font-fun text-sage-mid text-2xl leading-tight mt-1 break-words">{showerConfig.name}</p>
+          )}
+        </div>
 
         {joined ? (
           <button onClick={openProfileModal} className="flex-shrink-0 focus:outline-none">

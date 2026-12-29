@@ -20,12 +20,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col items-center px-4 pt-2 pb-10">
-      {showerConfig.name && (
-        <h1 className="font-display text-3xl font-semibold text-wood text-center leading-tight max-w-md mt-2 mb-6">
-          {showerConfig.name}
-        </h1>
-      )}
-
       {!joined && (
         <form onSubmit={handleJoin} className="bg-white rounded-2xl shadow p-6 w-full max-w-sm mb-8 border border-sage-light/30">
           <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">What's your name?</label>

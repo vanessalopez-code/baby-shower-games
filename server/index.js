@@ -749,6 +749,14 @@ wss.on('connection', ws => {
       if (!name?.trim()) return;
       players.set(name, { name, avatar: avatar || '' });
       broadcastPlayers();
+      // Keep avatars in sync for games this player has already joined
+      for (const game of games.values()) {
+        const participant = game.gameState.participants?.[name];
+        if (participant && participant.avatar !== (avatar || '')) {
+          participant.avatar = avatar || '';
+          if (game.status === 'active') broadcastToGame(game.id, publicState(game));
+        }
+      }
     }
 
     if (msg.type === 'JOIN') {

@@ -703,11 +703,13 @@ wss.on('connection', ws => {
         const itemId = game.gameState.currentItem.id;
         game.gameState.participants[name].guesses[itemId] = guess;
 
-        // Auto-end round when all players have guessed
+        // Auto-end round when all registered players have guessed
         if (game.gameSettings.timerMode === 'all-guessed') {
-          const allGuessed = Object.values(game.gameState.participants).every(
-            p => p.guesses[itemId] !== undefined
-          );
+          const registeredNames = [...players.keys()];
+          const allGuessed = registeredNames.length > 0 && registeredNames.every(pName => {
+            const participant = game.gameState.participants[pName];
+            return participant && participant.guesses[itemId] !== undefined;
+          });
           if (allGuessed) {
             setTimeout(() => endRound(game, itemId), 300);
             return;

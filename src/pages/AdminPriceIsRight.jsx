@@ -4,7 +4,7 @@ import { useGame } from '../context/GameContext';
 
 export default function AdminPriceIsRight() {
   const { gameId } = useParams();
-  const { api, adminGet, API_URL, state } = useGame();
+  const { api, adminGet, API_URL, state, allPlayers } = useGame();
   const navigate = useNavigate();
 
   const [items, setItems] = useState([]);
@@ -76,6 +76,7 @@ export default function AdminPriceIsRight() {
   };
 
   const guessedCount = participants.filter(p => p.hasGuessed).length;
+  const totalForMode = timerMode === 'all-guessed' ? allPlayers.length : participants.length;
 
   const handleImageFile = e => {
     const file = e.target.files[0];
@@ -304,12 +305,12 @@ export default function AdminPriceIsRight() {
                   </span>
                   <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
                     timerMode === 'all-guessed' && phase === 'active'
-                      ? guessedCount === participants.length
+                      ? guessedCount === totalForMode
                         ? 'bg-sage-pale text-sage border-sage-light'
                         : 'bg-skyblue-pale text-skyblue border-skyblue-light'
                       : 'bg-wood-pale text-wood-mid border-wood-light/40'
                   }`}>
-                    {guessedCount}/{participants.length} guessed{timerMode === 'all-guessed' && phase === 'active' ? (guessedCount === participants.length ? ' ✓' : ' — waiting') : ''}
+                    {guessedCount}/{totalForMode} guessed{timerMode === 'all-guessed' && phase === 'active' ? (guessedCount === totalForMode ? ' ✓' : ' — waiting') : ''}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">

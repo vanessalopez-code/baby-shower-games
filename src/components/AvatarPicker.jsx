@@ -57,7 +57,7 @@ export default function AvatarPicker({ avatar, onChange }) {
 
       {/* Icon grid */}
       {tab === 'emoji' && (
-        <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5 max-h-64 overflow-y-auto pr-1">
+        <div className="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-64 overflow-y-auto pr-1">
           {AVATARS.map(a => {
             const value = avatarValue(a.id);
             return (

@@ -451,6 +451,103 @@ export const AVATARS = [
       <path d="M32 6v42M13 28h38" strokeWidth="2.5" />
       <path d="M32 6l19 22H32z" fill={BUTTER} strokeWidth="2.5" />
     </>) },
+  // ---------- more ----------
+  { id: 'pig', label: 'Piglet', bg: BG.blush, el: (
+    <>
+      <path d="M15 24L13 8l15 7z" fill={ROSE} />
+      <path d="M49 24l2-16-15 7z" fill={ROSE} />
+      <circle cx="32" cy="36" r="20" fill="#F0BDC0" />
+      <ellipse cx="32" cy="42" rx="10" ry="7.5" fill={ROSE} />
+      <circle cx="28.5" cy="42" r="1.8" fill={K} stroke="none" />
+      <circle cx="35.5" cy="42" r="1.8" fill={K} stroke="none" />
+      <Eyes x1={23} x2={41} y={30} />
+    </>) },
+  { id: 'unicorn', label: 'Unicorn', bg: BG.lav, el: (
+    <>
+      <circle cx="14" cy="28" r="7" fill={ROSE} />
+      <circle cx="13" cy="42" r="7" fill={SKY} />
+      <path d="M32 4l-6 17h12z" fill={HONEY} />
+      <path d="M20 24l-1-10 9 6zM44 24l1-10-9 6z" fill={OAT} />
+      <circle cx="32" cy="40" r="18" fill={OAT} />
+      <path d="M22 37q3 3 6 0M36 37q3 3 6 0" strokeWidth="2.5" />
+      <Cheeks x1={21} x2={43} y={44} />
+      <Smile x={32} y={46} w={3} />
+    </>) },
+  { id: 'fish', label: 'Goldfish', bg: BG.sky, el: (
+    <>
+      <path d="M44 32l14-11v22z" fill={PEACH} />
+      <path d="M24 20q6-9 13 0z" fill={PEACH} />
+      <ellipse cx="28" cy="32" rx="20" ry="13" fill={PEACH} />
+      <path d="M30 25q5 7 0 14M38 27q4 5 0 10" strokeWidth="2" />
+      <circle cx="17" cy="29" r="2.4" fill={K} stroke="none" />
+      <path d="M9 35q2 2 4 0" strokeWidth="2" />
+      <circle cx="50" cy="12" r="3.5" fill={OAT} strokeWidth="2.5" />
+      <circle cx="42" cy="8" r="2.5" fill={OAT} strokeWidth="2" />
+    </>) },
+  { id: 'snail', label: 'Snail', bg: BG.sage, el: (
+    <>
+      <path d="M46 30V19M52 30V21" strokeWidth="2.5" />
+      <circle cx="46" cy="18" r="2.5" fill={K} stroke="none" />
+      <circle cx="52" cy="20" r="2.5" fill={K} stroke="none" />
+      <rect x="5" y="42" width="50" height="12" rx="6" fill={MINT} />
+      <rect x="43" y="28" width="12" height="25" rx="6" fill={MINT} />
+      <circle cx="26" cy="31" r="16" fill={HONEY} />
+      <path d="M26 31m-8 0a8 8 0 1 1 8 8a4 4 0 1 1-4-4" strokeWidth="2.5" />
+      <circle cx="49" cy="38" r="1.6" fill={K} stroke="none" />
+    </>) },
+  { id: 'hedgehog', label: 'Hedgehog', bg: BG.peach, el: (
+    <>
+      <path d="M8 38l3-14 6 7 3-14 7 9 5-13 6 11 7-11 3 13 6-5-1 20z" fill={COCOA} />
+      <ellipse cx="36" cy="42" rx="26" ry="13" fill={COCOA} />
+      <path d="M36 54q8-22 22-10l-1 10z" fill={TAN} />
+      <circle cx="58" cy="46" r="3" fill={K} stroke="none" />
+      <circle cx="49" cy="43" r="2.2" fill={K} stroke="none" />
+      <rect x="22" y="52" width="8" height="6" rx="3" fill={TAN} />
+    </>) },
+  { id: 'stroller', label: 'Stroller', bg: BG.butter, el: (
+    <>
+      <path d="M13 30a19 17 0 0 1 19-17v17z" fill={LAV} />
+      <path d="M11 30h36q0 14-12 18H22a11 11 0 0 1-11-11z" fill={SKY} />
+      <path d="M47 30l7-14h5" />
+      <circle cx="21" cy="54" r="5" fill={OAT} />
+      <circle cx="43" cy="54" r="5" fill={OAT} />
+    </>) },
+  { id: 'watermelon', label: 'Watermelon', bg: BG.mint, el: (
+    <g transform="translate(0 -6)">
+      <path d="M6 26a26 26 0 0 0 52 0z" fill={SAGE} />
+      <path d="M10 26a22 22 0 0 0 44 0z" fill={OAT} stroke="none" />
+      <path d="M13 26a19 19 0 0 0 38 0z" fill="#E7A0A5" stroke="none" />
+      <path d="M6 26h52" />
+      <ellipse cx="24" cy="35" rx="1.8" ry="2.8" fill={K} stroke="none" />
+      <ellipse cx="32" cy="41" rx="1.8" ry="2.8" fill={K} stroke="none" />
+      <ellipse cx="40" cy="35" rx="1.8" ry="2.8" fill={K} stroke="none" />
+    </g>) },
+  { id: 'donut', label: 'Donut', bg: BG.rose, el: (
+    <>
+      <circle cx="32" cy="32" r="23" fill={TAN} />
+      <circle cx="32" cy="32" r="19" fill={ROSE} />
+      <circle cx="32" cy="32" r="7" fill={BG.rose} />
+      <path d="M22 22l3 -2M40 20l3 2M44 34l1 3M22 42l3-2M36 45l3 1M24 31l-1 3" stroke={HONEY} strokeWidth="3.5" />
+      <path d="M30 18l3 0M45 28l-1-3M33 24l2 2" stroke={MINT} strokeWidth="3.5" />
+    </>) },
+  { id: 'lemon', label: 'Lemon', bg: BG.butter, el: (
+    <>
+      <g transform="rotate(-30 32 34)">
+        <ellipse cx="32" cy="34" rx="22" ry="16" fill={HONEY} />
+        <circle cx="9" cy="34" r="3.5" fill={HONEY} />
+        <circle cx="55" cy="34" r="3.5" fill={HONEY} />
+      </g>
+      <path d="M40 14q8-9 17-3-6 8-17 3z" fill={SAGE} />
+      <path d="M22 36q3-6 8-7" stroke={OAT} strokeWidth="3" />
+    </>) },
+  { id: 'crown', label: 'Crown', bg: BG.sage, el: (
+    <>
+      <path d="M8 46V20l15 13 9-19 9 19 15-13v26z" fill={HONEY} />
+      <rect x="8" y="46" width="48" height="9" rx="3.5" fill={ROSE} />
+      <circle cx="32" cy="38" r="3.5" fill={SKY} strokeWidth="2.5" />
+      <circle cx="19" cy="40" r="2.5" fill={MINT} strokeWidth="2" />
+      <circle cx="45" cy="40" r="2.5" fill={MINT} strokeWidth="2" />
+    </>) },
 ];
 
 const BY_ID = Object.fromEntries(AVATARS.map(a => [a.id, a]));

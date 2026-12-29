@@ -379,10 +379,30 @@ app.get('/admin/games', (req, res) => {
   })));
 });
 
+const GAME_TITLES = {
+  'price-is-right': 'Price Is Right',
+  'mom-or-dad': 'Mommy or Daddy?',
+  'baby-food': 'Baby Food',
+};
+
+// One live game per game type: the party has a single Price Is Right, a single
+// Mommy or Daddy?, etc. An admin archives a finished game to start a fresh one.
+function activeGameOfType(gameType, exceptId) {
+  return [...games.values()].find(g => g.gameType === gameType && g.status === 'active' && g.id !== exceptId);
+}
+
 app.post('/admin/games', (req, res) => {
-  const { name, gameType } = req.body;
-  if (!name?.trim()) return res.status(400).json({ error: 'Name required' });
-  const game = createGame(name.trim(), gameType || 'price-is-right');
+  const gameType = req.body.gameType || 'price-is-right';
+  if (!GAME_TITLES[gameType]) return res.status(400).json({ error: 'Unknown game type' });
+  const existing = activeGameOfType(gameType);
+  if (existing) {
+    return res.status(409).json({
+      error: 'There is already an active game of this type. Archive it to start a new one.',
+      game: { id: existing.id, name: existing.name, gameType: existing.gameType },
+    });
+  }
+  const name = req.body.name?.trim() || GAME_TITLES[gameType];
+  const game = createGame(name, gameType);
   broadcastAll(publicGamesList());
   saveState();
   res.json({ ok: true, game: { id: game.id, name: game.name, gameType: game.gameType } });
@@ -399,6 +419,9 @@ app.post('/admin/games/:gameId/archive', (req, res) => {
 
 app.post('/admin/games/:gameId/unarchive', (req, res) => {
   const game = getGame(req, res); if (!game) return;
+  if (activeGameOfType(game.gameType, game.id)) {
+    return res.status(409).json({ error: 'Archive the current game of this type before restoring another.' });
+  }
   game.status = 'active';
   broadcastAll(publicGamesList());
   saveState();

@@ -20,6 +20,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col items-center px-4 pt-2 pb-10">
+      {showerConfig.name && (
+        <h1 className="font-display text-3xl font-semibold text-wood text-center leading-tight max-w-md mt-2 mb-6">
+          {showerConfig.name}
+        </h1>
+      )}
+
       {!joined && (
         <form onSubmit={handleJoin} className="bg-white rounded-2xl shadow p-6 w-full max-w-sm mb-8 border border-sage-light/30">
           <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">What's your name?</label>
@@ -60,9 +66,6 @@ export default function Home() {
                     {pirGames.some(g => g.phase === 'active') && (
                       <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light"><LiveDot className="mr-1" />Live now</span>
                     )}
-                    <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
-                      {pirGames.length} game{pirGames.length !== 1 ? 's' : ''}
-                    </span>
                   </div>
                 )}
               </div>
@@ -87,9 +90,6 @@ export default function Home() {
                     {modGames.some(g => g.phase === 'active') && (
                       <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light"><LiveDot className="mr-1" />Live now</span>
                     )}
-                    <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
-                      {modGames.length} game{modGames.length !== 1 ? 's' : ''}
-                    </span>
                   </div>
                 )}
               </div>
@@ -114,9 +114,6 @@ export default function Home() {
                     {bfGames.some(g => g.phase === 'active') && (
                       <span className="inline-block bg-sage-pale text-sage text-xs font-semibold px-2 py-0.5 rounded-full border border-sage-light"><LiveDot className="mr-1" />Live now</span>
                     )}
-                    <span className="inline-block bg-wood-pale text-wood-mid text-xs font-semibold px-2 py-0.5 rounded-full border border-wood-light/40">
-                      {bfGames.length} game{bfGames.length !== 1 ? 's' : ''}
-                    </span>
                   </div>
                 )}
               </div>

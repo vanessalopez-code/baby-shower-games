@@ -54,7 +54,7 @@ export default function AdminHub() {
           <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-4"><RibbonIcon className="w-5 h-5 mr-1 align-text-bottom" />Shower Details</div>
           <form onSubmit={saveShower} className="space-y-3">
             <div>
-              <label className="text-xs text-wood-mid block mb-1">Shower Name</label>
+              <label className="text-xs text-wood-mid block mb-1">Baby Shower Name <span className="text-wood-light">(shown on the home screen)</span></label>
               <input
                 value={showerName}
                 onChange={e => setShowerName(e.target.value)}

@@ -4,7 +4,7 @@ import cors from 'cors';
 import { createServer } from 'http';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import { existsSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -54,6 +54,7 @@ app.post('/admin/shower-config', (req, res) => {
   if (momName !== undefined) showerConfig.momName = momName.trim();
   if (dadName !== undefined) showerConfig.dadName = dadName.trim();
   broadcastAll({ type: 'SHOWER', showerConfig });
+  saveState();
   res.json({ ok: true, showerConfig });
 });
 
@@ -76,6 +77,68 @@ let itemLibrary = []; // [{ id, name, price, imageUrl, savedAt }]
 // --- Multi-game state ---
 
 const games = new Map(); // gameId -> gameData
+
+// --- Persistence ---
+
+const DATA_DIR = process.env.DATA_DIR || '/data';
+const STATE_FILE = join(DATA_DIR, 'state.json');
+
+function saveState() {
+  try {
+    mkdirSync(DATA_DIR, { recursive: true });
+    const serialized = {
+      showerConfig,
+      itemLibrary,
+      games: [...games.entries()].map(([id, g]) => [id, {
+        id: g.id,
+        name: g.name,
+        status: g.status,
+        createdAt: g.createdAt,
+        gameType: g.gameType,
+        adminItems: g.adminItems,
+        gameSettings: g.gameSettings,
+        questions: g.questions,
+        babyFoods: g.babyFoods,
+        // gameState is runtime only — not persisted
+      }]),
+    };
+    writeFileSync(STATE_FILE, JSON.stringify(serialized), 'utf8');
+  } catch (e) {
+    console.error('Failed to save state:', e.message);
+  }
+}
+
+function loadState() {
+  try {
+    if (!existsSync(STATE_FILE)) return;
+    const data = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
+    if (data.showerConfig) Object.assign(showerConfig, data.showerConfig);
+    if (Array.isArray(data.itemLibrary)) itemLibrary = data.itemLibrary;
+    if (Array.isArray(data.games)) {
+      data.games.forEach(([id, g]) => {
+        games.set(id, {
+          ...g,
+          gameState: {
+            phase: 'lobby',
+            participants: {},
+            currentItem: null,
+            items: g.adminItems ? [...g.adminItems] : [],
+            currentItemIndex: -1,
+            itemResults: [],
+            currentQuestion: null,
+            currentQuestionIndex: -1,
+            questionResults: [],
+          },
+        });
+      });
+    }
+    console.log(`State loaded: ${games.size} games, ${itemLibrary.length} library items`);
+  } catch (e) {
+    console.error('Failed to load state:', e.message);
+  }
+}
+
+loadState();
 
 function createGame(name, gameType = 'price-is-right') {
   const id = Date.now().toString();
@@ -321,6 +384,7 @@ app.post('/admin/games', (req, res) => {
   if (!name?.trim()) return res.status(400).json({ error: 'Name required' });
   const game = createGame(name.trim(), gameType || 'price-is-right');
   broadcastAll(publicGamesList());
+  saveState();
   res.json({ ok: true, game: { id: game.id, name: game.name, gameType: game.gameType } });
 });
 
@@ -329,6 +393,7 @@ app.post('/admin/games/:gameId/archive', (req, res) => {
   game.status = 'archived';
   broadcastToGame(game.id, { type: 'ARCHIVED' });
   broadcastAll(publicGamesList());
+  saveState();
   res.json({ ok: true });
 });
 
@@ -336,6 +401,7 @@ app.post('/admin/games/:gameId/unarchive', (req, res) => {
   const game = getGame(req, res); if (!game) return;
   game.status = 'active';
   broadcastAll(publicGamesList());
+  saveState();
   res.json({ ok: true });
 });
 
@@ -351,6 +417,7 @@ app.post('/admin/games/:gameId/settings', (req, res) => {
   if (globalTimer !== undefined) game.gameSettings.globalTimer = Number(globalTimer);
   if (maxPrice !== undefined) game.gameSettings.maxPrice = Number(maxPrice);
   broadcastToGame(game.id, publicState(game));
+  saveState();
   res.json({ ok: true, gameSettings: game.gameSettings });
 });
 
@@ -365,6 +432,7 @@ app.post('/admin/games/:gameId/items', (req, res) => {
   const item = { id: Date.now().toString(), name, imageUrl, price };
   game.adminItems.push(item);
   syncItems(game);
+  saveState();
   res.json({ ok: true, item });
 });
 
@@ -372,6 +440,7 @@ app.delete('/admin/games/:gameId/items/:itemId', (req, res) => {
   const game = getGame(req, res); if (!game) return;
   game.adminItems = game.adminItems.filter(i => i.id !== req.params.itemId);
   syncItems(game);
+  saveState();
   res.json({ ok: true });
 });
 
@@ -382,6 +451,7 @@ app.post('/admin/games/:gameId/reorder-items', (req, res) => {
   const map = Object.fromEntries(game.adminItems.map(i => [i.id, i]));
   game.adminItems = ids.map(id => map[id]).filter(Boolean);
   syncItems(game);
+  saveState();
   res.json({ ok: true });
 });
 
@@ -400,12 +470,14 @@ app.post('/admin/games/:gameId/questions', (req, res) => {
   }
   const question = { id: Date.now().toString(), text: text.trim(), answer };
   game.questions.push(question);
+  saveState();
   res.json({ ok: true, question });
 });
 
 app.delete('/admin/games/:gameId/questions/:questionId', (req, res) => {
   const game = getGame(req, res); if (!game) return;
   game.questions = game.questions.filter(q => q.id !== req.params.questionId);
+  saveState();
   res.json({ ok: true });
 });
 
@@ -426,15 +498,16 @@ app.post('/admin/games/:gameId/baby-foods', (req, res) => {
   const food = { id: Date.now().toString(), number, correctFlavor: correctFlavor.trim(), fakeFlavors: fakeFlavors.map(f => f.trim()) };
   game.babyFoods.push(food);
   broadcastToGame(game.id, publicState(game));
+  saveState();
   res.json({ ok: true, food });
 });
 
 app.delete('/admin/games/:gameId/baby-foods/:foodId', (req, res) => {
   const game = getGame(req, res); if (!game) return;
   game.babyFoods = game.babyFoods.filter(f => f.id !== req.params.foodId);
-  // Renumber
   game.babyFoods.forEach((f, i) => { f.number = i + 1; });
   broadcastToGame(game.id, publicState(game));
+  saveState();
   res.json({ ok: true });
 });
 
@@ -598,11 +671,13 @@ app.post('/admin/library', (req, res) => {
   if (exists) return res.status(409).json({ error: 'Item already in library' });
   const item = { id: Date.now().toString(), name, price: Number(price), imageUrl: imageUrl || null, savedAt: Date.now() };
   itemLibrary.push(item);
+  saveState();
   res.json({ ok: true, item });
 });
 
 app.delete('/admin/library/:id', (req, res) => {
   itemLibrary = itemLibrary.filter(i => i.id !== req.params.id);
+  saveState();
   res.json({ ok: true });
 });
 
@@ -622,6 +697,7 @@ app.post('/admin/games/:gameId/items/from-library', (req, res) => {
     added.push(item);
   }
   syncItems(game);
+  saveState();
   res.json({ ok: true, added });
 });
 
@@ -643,6 +719,7 @@ app.post('/admin/games/:gameId/reset', (req, res) => {
   };
   broadcastToGame(game.id, publicState(game));
   broadcastAll(publicGamesList());
+  saveState();
   res.json({ ok: true });
 });
 

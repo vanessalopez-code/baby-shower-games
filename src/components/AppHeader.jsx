@@ -29,7 +29,7 @@ export default function AppHeader() {
         <div className="min-w-0">
           <img src="/logo.webp" alt="binkk" className="h-14 w-auto" />
           {showerConfig.name && (
-            <p className="font-fun text-sage-mid text-lg text-left leading-tight mt-1 break-words">{showerConfig.name}</p>
+            <p className="font-fun text-sage-mid text-base text-left leading-tight mt-1 break-words">{showerConfig.name}</p>
           )}
         </div>
 

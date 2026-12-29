@@ -1,13 +1,8 @@
 import { useRef, useState } from 'react';
 import PlayerAvatar from './PlayerAvatar';
 import { CameraIcon, FolderIcon, SmileIcon } from './Icons';
+import { AVATARS, AvatarSvg, avatarValue } from './AvatarIcons';
 
-const EMOJIS = [
-  '👶','🍼','🌸','🌺','🌻','🌟','⭐','🎀',
-  '🎊','🎉','🦋','🌈','🍭','🎈','💕','🌙',
-  '🌞','🦄','🐣','🐥','🎯','🏆','🎂','😊',
-  '🥳','🤩','😍','🫶',
-];
 
 function compressImage(file, size = 80) {
   return new Promise((resolve) => {
@@ -47,7 +42,7 @@ export default function AvatarPicker({ avatar, onChange }) {
     <div className="bg-white rounded-2xl border border-sage-light/40 shadow-sm p-3 mt-2">
       {/* Tab bar */}
       <div className="flex gap-1 mb-3">
-        {[['emoji', <SmileIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Emoji'], ['camera', <CameraIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Selfie'], ['upload', <FolderIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Upload']].map(([key, icon, label]) => (
+        {[['emoji', <SmileIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Icons'], ['camera', <CameraIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Selfie'], ['upload', <FolderIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Upload']].map(([key, icon, label]) => (
           <button
             key={key}
             onClick={() => setTab(key)}
@@ -60,20 +55,26 @@ export default function AvatarPicker({ avatar, onChange }) {
         ))}
       </div>
 
-      {/* Emoji grid */}
+      {/* Icon grid */}
       {tab === 'emoji' && (
-        <div className="grid grid-cols-7 gap-1">
-          {EMOJIS.map(e => (
-            <button
-              key={e}
-              onClick={() => onChange(e)}
-              className={`text-xl rounded-lg p-1 transition aspect-square flex items-center justify-center ${
-                avatar === e ? 'bg-sage/20 ring-2 ring-sage' : 'hover:bg-sage-pale'
-              }`}
-            >
-              {e}
-            </button>
-          ))}
+        <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5 max-h-64 overflow-y-auto pr-1">
+          {AVATARS.map(a => {
+            const value = avatarValue(a.id);
+            return (
+              <button
+                key={a.id}
+                onClick={() => onChange(value)}
+                title={a.label}
+                aria-label={a.label}
+                className={`rounded-full p-1 transition aspect-square flex items-center justify-center ${
+                  avatar === value ? 'ring-2 ring-sage ring-offset-1' : 'hover:scale-105'
+                }`}
+                style={{ backgroundColor: a.bg }}
+              >
+                <AvatarSvg avatar={a} className="w-full h-full" />
+              </button>
+            );
+          })}
         </div>
       )}
 

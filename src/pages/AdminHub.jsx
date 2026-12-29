@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
+import { BabyFoodIcon, MomOrDadIcon, PriceIsRightIcon } from '../components/Icons';
 
 export default function AdminHub() {
   const navigate = useNavigate();
@@ -99,7 +100,7 @@ export default function AdminHub() {
               onClick={() => navigate('/admin/price-is-right')}
               className="w-full bg-white rounded-2xl shadow p-5 flex items-center gap-4 text-left hover:shadow-md hover:border-sage-mid border border-sage-light/30 transition"
             >
-              <div className="w-14 h-14 rounded-xl bg-sage-pale flex items-center justify-center text-3xl flex-shrink-0">💰</div>
+              <div className="w-14 h-14 rounded-xl bg-sage-pale flex items-center justify-center  flex-shrink-0"><PriceIsRightIcon className="w-10 h-10" /></div>
               <div>
                 <div className="font-semibold text-wood text-lg">Price Is Right</div>
                 <div className="text-sm text-sage-mid">Manage items, run rounds, view scores</div>
@@ -111,7 +112,7 @@ export default function AdminHub() {
               onClick={() => navigate('/admin/mom-or-dad')}
               className="w-full bg-white rounded-2xl shadow p-5 flex items-center gap-4 text-left hover:shadow-md hover:border-sage-mid border border-sage-light/30 transition"
             >
-              <div className="w-14 h-14 rounded-xl bg-sage-pale flex items-center justify-center text-3xl flex-shrink-0">👨‍👩‍👦</div>
+              <div className="w-14 h-14 rounded-xl bg-sage-pale flex items-center justify-center  flex-shrink-0"><MomOrDadIcon className="w-10 h-10" /></div>
               <div>
                 <div className="font-semibold text-wood text-lg">Mommy or Daddy?</div>
                 <div className="text-sm text-sage-mid">Manage questions, run rounds, view scores</div>
@@ -123,7 +124,7 @@ export default function AdminHub() {
               onClick={() => navigate('/admin/baby-food')}
               className="w-full bg-white rounded-2xl shadow p-5 flex items-center gap-4 text-left hover:shadow-md hover:border-sage-mid border border-sage-light/30 transition"
             >
-              <div className="w-14 h-14 rounded-xl bg-sage-pale flex items-center justify-center text-3xl flex-shrink-0">🍼</div>
+              <div className="w-14 h-14 rounded-xl bg-sage-pale flex items-center justify-center  flex-shrink-0"><BabyFoodIcon className="w-10 h-10" /></div>
               <div>
                 <div className="font-semibold text-wood text-lg">Baby Food</div>
                 <div className="text-sm text-sage-mid">Add foods, start game, reveal answers</div>

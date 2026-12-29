@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
+import { BabyFoodIcon, MomOrDadIcon, PriceIsRightIcon } from '../components/Icons';
 
 
 export default function Home() {
@@ -50,7 +51,7 @@ export default function Home() {
               onClick={() => joined && navigate('/game/price-is-right')}
               className={`w-full bg-white rounded-2xl shadow p-4 flex items-center gap-4 text-left transition border border-sage-light/30 ${!joined ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:border-sage-mid cursor-pointer'}`}
             >
-              <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center text-2xl flex-shrink-0">💰</div>
+              <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center  flex-shrink-0"><PriceIsRightIcon className="w-9 h-9" /></div>
               <div>
                 <div className="font-semibold text-wood text-base">Price Is Right</div>
                 <div className="text-sm text-sage-mid">Guess the price of baby items!</div>
@@ -77,7 +78,7 @@ export default function Home() {
               onClick={() => joined && navigate('/game/mom-or-dad')}
               className={`w-full bg-white rounded-2xl shadow p-4 flex items-center gap-4 text-left transition border border-sage-light/30 ${!joined ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:border-sage-mid cursor-pointer'}`}
             >
-              <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center text-2xl flex-shrink-0">👨‍👩‍👦</div>
+              <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center  flex-shrink-0"><MomOrDadIcon className="w-9 h-9" /></div>
               <div>
                 <div className="font-semibold text-wood text-base">Mommy or Daddy?</div>
                 <div className="text-sm text-sage-mid">Guess who</div>
@@ -104,7 +105,7 @@ export default function Home() {
               onClick={() => joined && navigate('/game/baby-food')}
               className={`w-full bg-white rounded-2xl shadow p-4 flex items-center gap-4 text-left transition border border-sage-light/30 ${!joined ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md hover:border-sage-mid cursor-pointer'}`}
             >
-              <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center text-2xl flex-shrink-0">🍼</div>
+              <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center  flex-shrink-0"><BabyFoodIcon className="w-9 h-9" /></div>
               <div>
                 <div className="font-semibold text-wood text-base">Baby Food</div>
                 <div className="text-sm text-sage-mid">Guess the baby food</div>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import { MomOrDadIcon } from '../components/Icons';
 
 export default function AdminMomOrDadList() {
   const { api, adminGet } = useGame();
@@ -129,7 +130,7 @@ export default function AdminMomOrDadList() {
             <div className="text-center py-10 text-sage-mid text-sm">Loading…</div>
           ) : activeGames.length === 0 ? (
             <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-8 text-center">
-              <div className="text-3xl mb-2">👨‍👩‍👦</div>
+              <div className=" mb-2"><MomOrDadIcon className="w-10 h-10" /></div>
               <p className="text-wood font-semibold mb-1">No active games</p>
               <p className="text-sage-mid text-sm">Create one above to get started.</p>
             </div>

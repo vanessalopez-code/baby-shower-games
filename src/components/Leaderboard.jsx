@@ -1,4 +1,5 @@
 import PlayerAvatar from './PlayerAvatar';
+import { LeaderboardIcon } from './Icons';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -8,7 +9,7 @@ export default function Leaderboard({ participants, playerName }) {
   return (
     <div className="bg-white rounded-2xl shadow p-5 border border-sage-light/30">
       <div className="text-center mb-5">
-        <div className="text-4xl mb-1">🏆</div>
+        <div className=" mb-1"><LeaderboardIcon className="w-12 h-12" /></div>
         <h2 className="text-xl font-semibold text-wood">Leaderboard</h2>
       </div>
       {sorted.length === 0 ? (

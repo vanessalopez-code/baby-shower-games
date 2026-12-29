@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import { PriceIsRightIcon } from '../components/Icons';
 
 export default function GameSelectPriceIsRight() {
   const { availableGames, playerName } = useGame();
@@ -28,7 +29,7 @@ export default function GameSelectPriceIsRight() {
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <div className="bg-sage px-4 py-6 text-center">
-        <div className="text-3xl mb-1">💰</div>
+        <div className=" mb-1"><PriceIsRightIcon className="w-10 h-10" /></div>
         <h1 className="text-xl font-semibold text-white">Price Is Right</h1>
         <p className="text-sage-light text-sm mt-1">Choose a game to join</p>
       </div>
@@ -58,7 +59,7 @@ export default function GameSelectPriceIsRight() {
                     onClick={() => navigate(`/game/price-is-right/${g.id}`)}
                     className="w-full bg-white rounded-2xl shadow p-4 flex items-center gap-4 text-left hover:shadow-md hover:border-sage-mid border border-sage-light/30 transition cursor-pointer"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center text-2xl flex-shrink-0">💰</div>
+                    <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center  flex-shrink-0"><PriceIsRightIcon className="w-9 h-9" /></div>
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-wood text-base truncate">{g.name}</div>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">

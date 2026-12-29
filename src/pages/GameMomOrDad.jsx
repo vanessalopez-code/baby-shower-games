@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
+import { LeaderboardIcon, MomOrDadIcon } from '../components/Icons';
 
 export default function GameMomOrDad() {
   const { gameId } = useParams();
@@ -65,7 +66,7 @@ export default function GameMomOrDad() {
   if (phase === 'lobby') {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-4">
-        <div className="text-5xl mb-4">👨‍👩‍👦</div>
+        <div className=" mb-4"><MomOrDadIcon className="w-14 h-14" /></div>
         <h1 className="text-2xl font-semibold text-wood mb-2">{gameState?.gameName || 'Mommy or Daddy?'}</h1>
         <p className="text-sage-mid text-center mb-6">Waiting for the host to start…</p>
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 px-6 py-4 w-full max-w-sm">
@@ -153,7 +154,7 @@ export default function GameMomOrDad() {
     return (
       <div className="min-h-screen px-4 py-10 flex flex-col items-center">
         <div className="text-center mb-6">
-          <div className="text-6xl mb-3">🏆</div>
+          <div className=" mb-3"><LeaderboardIcon className="w-16 h-16" /></div>
           <h1 className="text-2xl font-bold text-wood">Game Over!</h1>
           <p className="text-sage-mid mt-1">{gameState?.gameName}</p>
         </div>

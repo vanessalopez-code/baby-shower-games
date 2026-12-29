@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import { AddItemIcon, PhotoUploadIcon } from '../components/Icons';
 
 export default function AdminPriceIsRight() {
   const { gameId } = useParams();
@@ -454,7 +455,7 @@ export default function AdminPriceIsRight() {
                                 {editLibForm.imageUrl ? (
                                   <img src={editLibForm.imageUrl} alt="" className="w-10 h-10 object-cover rounded-lg flex-shrink-0" />
                                 ) : (
-                                  <div className="w-10 h-10 rounded-lg bg-white border border-sage-light flex items-center justify-center text-xl flex-shrink-0">📷</div>
+                                  <div className="w-10 h-10 rounded-lg bg-white border border-sage-light flex items-center justify-center flex-shrink-0"><PhotoUploadIcon className="w-7 h-7" /></div>
                                 )}
                                 <span className="text-xs text-sage-mid">Tap to change photo</span>
                                 <input type="file" accept="image/*" onChange={handleEditLibImageFile} className="hidden" />
@@ -556,7 +557,7 @@ export default function AdminPriceIsRight() {
                     <img src={imagePreview} alt="preview" className="h-full w-full object-contain" />
                   ) : (
                     <div className="text-center">
-                      <div className="text-2xl mb-1">📷</div>
+                      <div className=" mb-1"><PhotoUploadIcon className="w-9 h-9" /></div>
                       <div className="text-xs text-sage-mid">Tap to upload from device</div>
                     </div>
                   )}
@@ -569,7 +570,7 @@ export default function AdminPriceIsRight() {
                 disabled={uploading}
                 className="w-full bg-sage hover:bg-sage-mid disabled:opacity-50 text-white font-semibold py-3 rounded-full text-sm transition"
               >
-                + Add Item
+                <span className="inline-flex items-center gap-2"><AddItemIcon className="w-5 h-5" /> Add Item</span>
               </button>
             </form>
           </div>

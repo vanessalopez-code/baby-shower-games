@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
+import { BabyFoodIcon } from '../components/Icons';
 
 export default function GameBabyFood() {
   const { gameId } = useParams();
@@ -53,7 +54,7 @@ export default function GameBabyFood() {
   if (!gameState) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4">
-        <div className="text-4xl">🍼</div>
+        <div className=""><BabyFoodIcon className="w-12 h-12" /></div>
         <div className="text-wood font-semibold">Connecting…</div>
         <button onClick={() => navigate('/game/baby-food')} className="text-xs text-wood-light underline">Back</button>
       </div>
@@ -63,7 +64,7 @@ export default function GameBabyFood() {
   if (phase === 'lobby') {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center">
-        <div className="text-5xl">🍼</div>
+        <div className=""><BabyFoodIcon className="w-14 h-14" /></div>
         <div className="font-semibold text-wood text-xl">{gameState.gameName}</div>
         <div className="text-sage-mid text-sm">Waiting for the host to start…</div>
         <div className="mt-4 text-xs text-wood-light">{gameState.participants?.length || 0} player{gameState.participants?.length !== 1 ? 's' : ''} in lobby</div>
@@ -146,7 +147,7 @@ export default function GameBabyFood() {
   return (
     <div className="min-h-screen pb-32">
       <div className="bg-sage px-4 py-5 text-center shadow-sm mb-4">
-        <div className="text-2xl mb-1">🍼</div>
+        <div className=" mb-1"><BabyFoodIcon className="w-9 h-9" /></div>
         <div className="font-semibold text-white text-lg">{gameState.gameName}</div>
         <div className="text-sage-light text-sm">Guess the baby food flavor</div>
       </div>

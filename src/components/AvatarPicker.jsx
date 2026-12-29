@@ -44,6 +44,7 @@ export default function AvatarPicker({ avatar, onChange }) {
       <div className="flex gap-1 mb-3">
         {[['emoji', <SmileIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Icons'], ['camera', <CameraIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Selfie'], ['upload', <FolderIcon className="w-5 h-5 mr-1 align-text-bottom" />, 'Upload']].map(([key, icon, label]) => (
           <button
+            type="button"
             key={key}
             onClick={() => setTab(key)}
             className={`flex-1 text-xs font-semibold py-1.5 rounded-lg transition ${
@@ -62,6 +63,7 @@ export default function AvatarPicker({ avatar, onChange }) {
             const value = avatarValue(a.id);
             return (
               <button
+                type="button"
                 key={a.id}
                 onClick={() => onChange(value)}
                 title={a.label}
@@ -93,6 +95,7 @@ export default function AvatarPicker({ avatar, onChange }) {
             onChange={handleFile}
           />
           <button
+            type="button"
             onClick={() => (tab === 'camera' ? cameraRef : uploadRef).current?.click()}
             className="bg-sage hover:bg-sage-mid text-white text-sm font-semibold px-5 py-2 rounded-full transition"
           >

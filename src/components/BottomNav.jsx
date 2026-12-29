@@ -57,10 +57,10 @@ export default function BottomNav() {
       <nav
         className="pointer-events-auto flex items-center gap-1 px-2 py-2 rounded-full"
         style={{
-          background: 'rgba(30, 30, 30, 0.82)',
+          background: 'rgba(45, 54, 44, 0.72)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
-          boxShadow: '0 4px 32px rgba(0,0,0,0.22), 0 1.5px 6px rgba(0,0,0,0.12)',
+          boxShadow: '0 4px 32px rgba(45,54,44,0.18), 0 1.5px 6px rgba(45,54,44,0.10)',
         }}
       >
         {NAV.map(({ label, path, match, icon }) => {

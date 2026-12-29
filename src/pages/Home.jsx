@@ -222,12 +222,6 @@ export default function Home() {
         </div>
       )}
 
-      <button
-        onClick={() => navigate('/admin')}
-        className="mt-10 text-xs text-wood-light hover:text-wood-mid transition"
-      >
-        Admin ⚙️
-      </button>
     </div>
   );
 }

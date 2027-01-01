@@ -9,7 +9,7 @@ const API_URL = isLocal ? `http://${window.location.hostname}:3001` : '';
 export function GameProvider({ children }) {
   const [state, setState] = useState(null);
   const [availableGames, setAvailableGames] = useState([]);
-  const [showerConfig, setShowerConfig] = useState({ name: '', momName: '', dadName: '' });
+  const [showerConfig, setShowerConfig] = useState({ name: '', momName: '', dadName: '', momColor: '#F0D08A', dadColor: '#8CA88E' });
   const [allPlayers, setAllPlayers] = useState([]);
   const [connected, setConnected] = useState(false);
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('babyShower_name') || '');

@@ -10,6 +10,8 @@ export default function AdminHub() {
   const [showerName, setShowerName] = useState('');
   const [momName, setMomName] = useState('');
   const [dadName, setDadName] = useState('');
+  const [momColor, setMomColor] = useState('#F0D08A');
+  const [dadColor, setDadColor] = useState('#8CA88E');
   const [saved, setSaved] = useState(false);
 
   if (sessionStorage.getItem('adminAuthed') !== 'yes') {
@@ -20,11 +22,13 @@ export default function AdminHub() {
     setShowerName(showerConfig.name || '');
     setMomName(showerConfig.momName || '');
     setDadName(showerConfig.dadName || '');
-  }, [showerConfig.name, showerConfig.momName, showerConfig.dadName]);
+    setMomColor(showerConfig.momColor || '#F0D08A');
+    setDadColor(showerConfig.dadColor || '#8CA88E');
+  }, [showerConfig.name, showerConfig.momName, showerConfig.dadName, showerConfig.momColor, showerConfig.dadColor]);
 
   const saveShower = async e => {
     e.preventDefault();
-    await api('/admin/shower-config', { name: showerName, momName, dadName });
+    await api('/admin/shower-config', { name: showerName, momName, dadName, momColor, dadColor });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -62,26 +66,43 @@ export default function AdminHub() {
                 className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
               />
             </div>
-            <div className="flex gap-3">
-              <div className="flex-1">
-                <label className="text-xs text-wood-mid block mb-1">Parent 1 Name <span className="text-wood-light">(optional)</span></label>
-                <input
-                  value={momName}
-                  onChange={e => setMomName(e.target.value)}
-                  placeholder="e.g. Emma"
-                  className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
-                />
-              </div>
-              <div className="flex-1">
-                <label className="text-xs text-wood-mid block mb-1">Parent 2 Name <span className="text-wood-light">(optional)</span></label>
-                <input
-                  value={dadName}
-                  onChange={e => setDadName(e.target.value)}
-                  placeholder="e.g. Jake"
-                  className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
-                />
-              </div>
-            </div>
+            {(() => {
+              const PALETTE = ['#F0D08A','#8CA88E','#EADEC9','#F9A8D4','#93C5FD','#A5F3FC','#FCA5A5','#C4B5FD','#6EE7B7','#2D362C'];
+              const Swatches = ({ value, onChange }) => (
+                <div className="flex gap-1.5 flex-wrap mt-2">
+                  {PALETTE.map(c => (
+                    <button key={c} type="button" onClick={() => onChange(c)}
+                      style={{ background: c }}
+                      className={`w-7 h-7 rounded-full border-2 transition ${value === c ? 'border-wood scale-110' : 'border-transparent hover:scale-105'}`}
+                    />
+                  ))}
+                </div>
+              );
+              return (
+                <div className="flex gap-3">
+                  <div className="flex-1">
+                    <label className="text-xs text-wood-mid block mb-1">Parent 1 Name <span className="text-wood-light">(optional)</span></label>
+                    <input
+                      value={momName}
+                      onChange={e => setMomName(e.target.value)}
+                      placeholder="e.g. Emma"
+                      className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
+                    />
+                    <Swatches value={momColor} onChange={setMomColor} />
+                  </div>
+                  <div className="flex-1">
+                    <label className="text-xs text-wood-mid block mb-1">Parent 2 Name <span className="text-wood-light">(optional)</span></label>
+                    <input
+                      value={dadName}
+                      onChange={e => setDadName(e.target.value)}
+                      placeholder="e.g. Jake"
+                      className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
+                    />
+                    <Swatches value={dadColor} onChange={setDadColor} />
+                  </div>
+                </div>
+              );
+            })()}
             <button
               type="submit"
               className="w-full bg-sage hover:bg-sage-mid text-white font-semibold py-2 rounded-full text-sm transition"

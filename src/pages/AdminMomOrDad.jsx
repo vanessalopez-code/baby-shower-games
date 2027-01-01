@@ -1,19 +1,26 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { LeaderboardIcon, LiveDot, PointerIcon, TimerIcon, UserIcon } from '../components/Icons';
+import { LeaderboardIcon, LiveDot, PointerIcon, TimerIcon } from '../components/Icons';
 
-function useParentNames(showerConfig) {
+function useParents(showerConfig) {
   return {
     p1: showerConfig?.momName?.trim() || 'Parent A',
     p2: showerConfig?.dadName?.trim() || 'Parent B',
+    c1: showerConfig?.momColor || '#F0D08A',
+    c2: showerConfig?.dadColor || '#8CA88E',
   };
+}
+
+function textColor(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return (r*299 + g*587 + b*114) / 1000 > 140 ? '#2D362C' : '#ffffff';
 }
 
 export default function AdminMomOrDad() {
   const { gameId } = useParams();
   const { api, adminGet, state, API_URL, showerConfig } = useGame();
-  const { p1, p2 } = useParentNames(showerConfig);
+  const { p1, p2, c1, c2 } = useParents(showerConfig);
   const navigate = useNavigate();
 
   const [questions, setQuestions] = useState([]);
@@ -364,7 +371,8 @@ export default function AdminMomOrDad() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="text-sm text-wood font-medium truncate">{q.text}</div>
-                          <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold inline-block mt-0.5 ${q.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
+                          <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold inline-block mt-0.5"
+                            style={{ background: q.answer === 'mom' ? c1 : c2, color: textColor(q.answer === 'mom' ? c1 : c2) }}>
                             {q.answer === 'mom' ? p1 : p2}
                           </span>
                         </div>
@@ -408,7 +416,8 @@ export default function AdminMomOrDad() {
                     <div className="flex-1 min-w-0">
                       <div className={`font-medium text-sm ${isCurrent ? 'text-sage' : 'text-wood'}`}>{q.text}</div>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
-                        <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${q.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
+                        <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold"
+                          style={{ background: q.answer === 'mom' ? c1 : c2, color: textColor(q.answer === 'mom' ? c1 : c2) }}>
                           {q.answer === 'mom' ? p1 : p2}
                         </span>
                         {isCurrent && <span className="text-xs text-sage font-semibold">▶ Current</span>}
@@ -456,12 +465,14 @@ export default function AdminMomOrDad() {
             <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Correct Answer</label>
             <div className="flex gap-3">
               <button type="button" onClick={() => setNewAnswer('mom')}
-                className={`flex-1 py-3 rounded-xl font-bold text-base transition border-2 ${newAnswer === 'mom' ? 'bg-pink-100 border-pink-400 text-pink-700' : 'bg-canvas border-sage-light text-sage-mid hover:bg-pink-50'}`}>
-                <UserIcon className="w-5 h-5 mr-1 align-text-bottom" />{p1}
+                className="flex-1 py-3 rounded-xl font-bold text-base transition border-2"
+                style={newAnswer === 'mom' ? { background: c1, borderColor: c1, color: textColor(c1) } : {}}>
+                {p1}
               </button>
               <button type="button" onClick={() => setNewAnswer('dad')}
-                className={`flex-1 py-3 rounded-xl font-bold text-base transition border-2 ${newAnswer === 'dad' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'bg-canvas border-sage-light text-sage-mid hover:bg-blue-50'}`}>
-                <UserIcon className="w-5 h-5 mr-1 align-text-bottom" />{p2}
+                className="flex-1 py-3 rounded-xl font-bold text-base transition border-2"
+                style={newAnswer === 'dad' ? { background: c2, borderColor: c2, color: textColor(c2) } : {}}>
+                {p2}
               </button>
             </div>
           </div>

@@ -47,17 +47,19 @@ function broadcastPlayers() {
 
 // --- Shower config ---
 
-let showerConfig = { name: '', momName: '', dadName: '' };
+let showerConfig = { name: '', momName: '', dadName: '', momColor: '#F0D08A', dadColor: '#8CA88E' };
 
 app.get('/admin/shower-config', (req, res) => {
   res.json(showerConfig);
 });
 
 app.post('/admin/shower-config', (req, res) => {
-  const { name, momName, dadName } = req.body;
+  const { name, momName, dadName, momColor, dadColor } = req.body;
   if (name !== undefined) showerConfig.name = name.trim();
   if (momName !== undefined) showerConfig.momName = momName.trim();
   if (dadName !== undefined) showerConfig.dadName = dadName.trim();
+  if (momColor !== undefined) showerConfig.momColor = momColor;
+  if (dadColor !== undefined) showerConfig.dadColor = dadColor;
   broadcastAll({ type: 'SHOWER', showerConfig });
   saveState();
   res.json({ ok: true, showerConfig });

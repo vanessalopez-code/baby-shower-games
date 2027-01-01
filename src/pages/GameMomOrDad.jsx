@@ -2,20 +2,27 @@ import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
-import { CrownIcon, LeaderboardIcon, MedalIcon, MomOrDadIcon, PartyIcon, UserIcon } from '../components/Icons';
+import { CrownIcon, LeaderboardIcon, MedalIcon, MomOrDadIcon, PartyIcon } from '../components/Icons';
 
-function useParentNames(showerConfig) {
+function useParents(showerConfig) {
   return {
     p1: showerConfig?.momName?.trim() || 'Parent A',
     p2: showerConfig?.dadName?.trim() || 'Parent B',
+    c1: showerConfig?.momColor || '#F0D08A',
+    c2: showerConfig?.dadColor || '#8CA88E',
   };
+}
+
+function textColor(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return (r*299 + g*587 + b*114) / 1000 > 140 ? '#2D362C' : '#ffffff';
 }
 
 export default function GameMomOrDad() {
   const { gameId } = useParams();
   const { state, playerName, joinGameRoom, submitGuess, showerConfig } = useGame();
   const navigate = useNavigate();
-  const { p1, p2 } = useParentNames(showerConfig);
+  const { p1, p2, c1, c2 } = useParents(showerConfig);
   const joinedRef = useRef(false);
   const [timeLeft, setTimeLeft] = useState(null);
 
@@ -127,8 +134,9 @@ export default function GameMomOrDad() {
 
         {myGuess ? (
           <div className="text-center space-y-3">
-            <div className={`inline-block px-6 py-4 rounded-2xl font-bold text-xl ${myGuess === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-              You picked {myGuess === 'mom' ? <><UserIcon className="w-6 h-6 mr-1 align-text-bottom" />{p1}</> : <><UserIcon className="w-6 h-6 mr-1 align-text-bottom" />{p2}</>}
+            <div className="inline-block px-6 py-4 rounded-2xl font-bold text-xl"
+              style={{ background: myGuess === 'mom' ? c1 : c2, color: textColor(myGuess === 'mom' ? c1 : c2) }}>
+              You picked {myGuess === 'mom' ? p1 : p2}
             </div>
             <p className="text-sage-mid text-sm">Waiting for others…</p>
             <div className="text-xs text-sage-mid">
@@ -139,15 +147,17 @@ export default function GameMomOrDad() {
           <div className="flex gap-4">
             <button
               onClick={() => handleGuess('mom')}
-              className="flex-1 bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-bold text-2xl py-10 rounded-2xl border-2 border-pink-300 transition"
+              className="flex-1 active:scale-95 font-bold py-10 rounded-2xl border-2 transition"
+              style={{ background: c1, borderColor: c1, color: textColor(c1) }}
             >
-              <UserIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">{p1}</span>
+              <span className="text-2xl">{p1}</span>
             </button>
             <button
               onClick={() => handleGuess('dad')}
-              className="flex-1 bg-blue-100 hover:bg-blue-200 active:scale-95 text-blue-700 font-bold text-2xl py-10 rounded-2xl border-2 border-blue-300 transition"
+              className="flex-1 active:scale-95 font-bold py-10 rounded-2xl border-2 transition"
+              style={{ background: c2, borderColor: c2, color: textColor(c2) }}
             >
-              <UserIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">{p2}</span>
+              <span className="text-2xl">{p2}</span>
             </button>
           </div>
         )}
@@ -218,16 +228,16 @@ export default function GameMomOrDad() {
           <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-5 space-y-3">
             <div className="text-xs font-semibold text-sage-mid uppercase tracking-wide">Answer</div>
             <p className="font-semibold text-wood">{lastResult.text}</p>
-            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-lg ${lastResult.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-              {lastResult.answer === 'mom' ? <><UserIcon className="w-5 h-5 mr-1 align-text-bottom" />{p1}</> : <><UserIcon className="w-5 h-5 mr-1 align-text-bottom" />{p2}</>}
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-lg"
+              style={{ background: lastResult.answer === 'mom' ? c1 : c2, color: textColor(lastResult.answer === 'mom' ? c1 : c2) }}>
+              {lastResult.answer === 'mom' ? p1 : p2}
               <span className="text-sm font-normal ml-1">was correct!</span>
             </div>
             <div className="space-y-2 mt-2">
               {lastResult.guesses.map(g => (
                 <div key={g.name} className="flex items-center gap-3 text-sm">
-                  <span className={`text-base ${g.correct ? '' : 'opacity-40'}`}>
-                    {g.guess === 'mom' ? <UserIcon className="w-6 h-6" /> : <UserIcon className="w-6 h-6" />}
-                  </span>
+                  <span className={`w-3 h-3 rounded-full flex-shrink-0 ${g.correct ? '' : 'opacity-40'}`}
+                    style={{ background: g.guess === 'mom' ? c1 : c2 }} />
                   <span className={`flex-1 ${g.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>{g.name}</span>
                   {g.correct
                     ? <span className="text-sage font-semibold">+1 pt ✓</span>

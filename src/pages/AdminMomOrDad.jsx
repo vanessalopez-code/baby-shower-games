@@ -507,6 +507,54 @@ export default function AdminMomOrDad() {
           )}
         </div>
 
+        {/* ── ADD QUESTION FORM ── */}
+        <form onSubmit={addQuestion} className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+          <div className="bg-sage px-5 py-3">
+            <h2 className="text-white font-semibold text-base">Add Question <span className="font-normal text-white/70 text-sm">#{questions.length + 1}</span></h2>
+          </div>
+          <div className="p-5 space-y-4">
+
+          {addMsg && <div className={`text-xs ${addMsg.includes('Failed') ? 'text-red-500' : 'text-sage'}`}>{addMsg}</div>}
+
+          <div>
+            <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Statement</label>
+            <input
+              value={newText}
+              onChange={e => setNewText(e.target.value)}
+              placeholder="e.g. Who cried at the gender reveal?"
+              className="w-full bg-sage-pale border border-sage-light rounded-xl px-4 py-3 text-wood placeholder-sage-mid focus:outline-none focus:ring-2 focus:ring-sage-light text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Correct Answer</label>
+            <div className="flex gap-3">
+              <button type="button" onClick={() => setNewAnswer('mom')}
+                className="flex-1 py-3 rounded-xl font-bold text-base transition border-2"
+                style={newAnswer === 'mom' ? { background: c1, borderColor: c1, color: textColor(c1) } : {}}>
+                {p1}
+              </button>
+              <button type="button" onClick={() => setNewAnswer('dad')}
+                className="flex-1 py-3 rounded-xl font-bold text-base transition border-2"
+                style={newAnswer === 'dad' ? { background: c2, borderColor: c2, color: textColor(c2) } : {}}>
+                {p2}
+              </button>
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={saveToLib} onChange={e => setSaveToLib(e.target.checked)}
+              className="w-4 h-4 accent-sage rounded" />
+            <span className="text-sm text-wood-mid">Save to question library</span>
+          </label>
+
+          <button type="submit" disabled={addingQ || !newText.trim()}
+            className="w-full bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3 rounded-full transition text-sm">
+            {addingQ ? 'Adding…' : 'Add Question'}
+          </button>
+          </div>
+        </form>
+
         {/* ── QUESTIONS IN GAME ── */}
         {questions.length > 0 && (
           <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
@@ -567,54 +615,6 @@ export default function AdminMomOrDad() {
             </div>
           </div>
         )}
-
-        {/* ── ADD QUESTION FORM ── */}
-        <form onSubmit={addQuestion} className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
-          <div className="bg-sage px-5 py-3">
-            <h2 className="text-white font-semibold text-base">Add Question <span className="font-normal text-white/70 text-sm">#{questions.length + 1}</span></h2>
-          </div>
-          <div className="p-5 space-y-4">
-
-          {addMsg && <div className={`text-xs ${addMsg.includes('Failed') ? 'text-red-500' : 'text-sage'}`}>{addMsg}</div>}
-
-          <div>
-            <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Statement</label>
-            <input
-              value={newText}
-              onChange={e => setNewText(e.target.value)}
-              placeholder="e.g. Who cried at the gender reveal?"
-              className="w-full bg-sage-pale border border-sage-light rounded-xl px-4 py-3 text-wood placeholder-sage-mid focus:outline-none focus:ring-2 focus:ring-sage-light text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Correct Answer</label>
-            <div className="flex gap-3">
-              <button type="button" onClick={() => setNewAnswer('mom')}
-                className="flex-1 py-3 rounded-xl font-bold text-base transition border-2"
-                style={newAnswer === 'mom' ? { background: c1, borderColor: c1, color: textColor(c1) } : {}}>
-                {p1}
-              </button>
-              <button type="button" onClick={() => setNewAnswer('dad')}
-                className="flex-1 py-3 rounded-xl font-bold text-base transition border-2"
-                style={newAnswer === 'dad' ? { background: c2, borderColor: c2, color: textColor(c2) } : {}}>
-                {p2}
-              </button>
-            </div>
-          </div>
-
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={saveToLib} onChange={e => setSaveToLib(e.target.checked)}
-              className="w-4 h-4 accent-sage rounded" />
-            <span className="text-sm text-wood-mid">Save to question library</span>
-          </label>
-
-          <button type="submit" disabled={addingQ || !newText.trim()}
-            className="w-full bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3 rounded-full transition text-sm">
-            {addingQ ? 'Adding…' : 'Add Question'}
-          </button>
-          </div>
-        </form>
 
       </div>
     </div>

@@ -280,42 +280,6 @@ export default function AdminBabyFood() {
           </div>
         )}
 
-        {/* Food list */}
-        {foods.length > 0 && (
-          <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
-            <div className="bg-sage px-5 py-3 flex items-center justify-between">
-              <h2 className="text-white font-semibold text-base">Baby Foods <span className="font-normal text-white/70 text-sm">({foods.length})</span></h2>
-              {phase === 'lobby' && <span className="text-white/60 text-xs">drag to reorder</span>}
-            </div>
-            <div className="divide-y divide-sage-light/20">
-              {foods.map((f, idx) => (
-                <div
-                  key={f.id}
-                  draggable={phase === 'lobby'}
-                  onDragStart={phase === 'lobby' ? e => handleDragStart(e, idx) : undefined}
-                  onDragOver={e => handleDragOver(e, idx)}
-                  onDrop={e => handleDrop(e, idx)}
-                  onDragEnd={handleDragEnd}
-                  className={`flex gap-3 items-start px-4 py-3 transition ${
-                    dragOverIndex === idx && dragIndex !== idx ? 'bg-honey-pale' :
-                    dragIndex === idx ? 'opacity-40' : ''
-                  }`}
-                >
-                  <div className={`text-lg select-none leading-none mt-0.5 flex-shrink-0 ${phase === 'lobby' ? 'cursor-grab active:cursor-grabbing text-sage-light' : 'text-canvas'}`}>⠿</div>
-                  <div className="w-6 h-6 rounded-full bg-sage-pale flex items-center justify-center text-xs font-bold text-sage flex-shrink-0 mt-0.5">{f.number}</div>
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold text-sage">✓ {f.correctFlavor}</div>
-                    <div className="text-xs text-wood-light mt-0.5">{f.fakeFlavors.join(', ')}</div>
-                  </div>
-                  {phase === 'lobby' && (
-                    <button onClick={() => deleteFood(f.id)} className="text-xs text-red-300 hover:text-red-500 transition flex-shrink-0">✕</button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* Baby Food Library */}
         {phase === 'lobby' && (
           <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
@@ -420,6 +384,42 @@ export default function AdminBabyFood() {
             </button>
             </div>
           </form>
+        )}
+
+        {/* Food list */}
+        {foods.length > 0 && (
+          <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+            <div className="bg-sage px-5 py-3 flex items-center justify-between">
+              <h2 className="text-white font-semibold text-base">Baby Foods <span className="font-normal text-white/70 text-sm">({foods.length})</span></h2>
+              {phase === 'lobby' && <span className="text-white/60 text-xs">drag to reorder</span>}
+            </div>
+            <div className="divide-y divide-sage-light/20">
+              {foods.map((f, idx) => (
+                <div
+                  key={f.id}
+                  draggable={phase === 'lobby'}
+                  onDragStart={phase === 'lobby' ? e => handleDragStart(e, idx) : undefined}
+                  onDragOver={e => handleDragOver(e, idx)}
+                  onDrop={e => handleDrop(e, idx)}
+                  onDragEnd={handleDragEnd}
+                  className={`flex gap-3 items-start px-4 py-3 transition ${
+                    dragOverIndex === idx && dragIndex !== idx ? 'bg-honey-pale' :
+                    dragIndex === idx ? 'opacity-40' : ''
+                  }`}
+                >
+                  <div className={`text-lg select-none leading-none mt-0.5 flex-shrink-0 ${phase === 'lobby' ? 'cursor-grab active:cursor-grabbing text-sage-light' : 'text-canvas'}`}>⠿</div>
+                  <div className="w-6 h-6 rounded-full bg-sage-pale flex items-center justify-center text-xs font-bold text-sage flex-shrink-0 mt-0.5">{f.number}</div>
+                  <div className="flex-1">
+                    <div className="text-sm font-semibold text-sage">✓ {f.correctFlavor}</div>
+                    <div className="text-xs text-wood-light mt-0.5">{f.fakeFlavors.join(', ')}</div>
+                  </div>
+                  {phase === 'lobby' && (
+                    <button onClick={() => deleteFood(f.id)} className="text-xs text-red-300 hover:text-red-500 transition flex-shrink-0">✕</button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </div>

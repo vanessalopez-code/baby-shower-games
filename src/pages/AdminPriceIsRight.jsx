@@ -129,7 +129,6 @@ export default function AdminPriceIsRight() {
       setMsg(res.error);
     } else {
       setStartedBanner(true);
-      setTimeout(() => setStartedBanner(false), 3000);
     }
   };
 
@@ -387,8 +386,8 @@ export default function AdminPriceIsRight() {
               {settingsSaved && <span className="text-sm text-sage font-medium">✓ Saved</span>}
             </div>
 
-            {/* Start button */}
-            {!gameActive && (
+            {/* Start button / started banner */}
+            {!gameActive && !startedBanner && (
               <button
                 onClick={handleStartGame}
                 disabled={items.length === 0 || starting}
@@ -405,8 +404,8 @@ export default function AdminPriceIsRight() {
                 ) : items.length === 0 ? 'Add items below to start' : '▶  Start Game'}
               </button>
             )}
-            {startedBanner && (
-              <div className="w-full bg-sage text-white text-sm font-semibold py-3 rounded-full text-center animate-pulse">
+            {!gameActive && startedBanner && (
+              <div className="w-full bg-sage text-white text-sm font-semibold py-3 rounded-full text-center">
                 🎉 Game started! Round 1 is live.
               </div>
             )}

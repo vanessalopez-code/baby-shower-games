@@ -3,9 +3,17 @@ import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import { DadIcon, LeaderboardIcon, LiveDot, MomIcon, PointerIcon, TimerIcon } from '../components/Icons';
 
+function useParentNames(showerConfig) {
+  return {
+    p1: showerConfig?.momName?.trim() || 'Parent A',
+    p2: showerConfig?.dadName?.trim() || 'Parent B',
+  };
+}
+
 export default function AdminMomOrDad() {
   const { gameId } = useParams();
-  const { api, adminGet, state, API_URL } = useGame();
+  const { api, adminGet, state, API_URL, showerConfig } = useGame();
+  const { p1, p2 } = useParentNames(showerConfig);
   const navigate = useNavigate();
 
   const [questions, setQuestions] = useState([]);
@@ -223,7 +231,7 @@ export default function AdminMomOrDad() {
                 <div className="text-xs font-semibold text-honey uppercase tracking-wide mb-1">Last Question</div>
                 <div className="font-semibold text-wood text-sm">{questionResults[questionResults.length - 1].text}</div>
                 <div className="text-xs text-sage-mid mt-1">
-                  Answer: <span className="font-semibold capitalize">{questionResults[questionResults.length - 1].answer}</span>
+                  Answer: <span className="font-semibold">{questionResults[questionResults.length - 1].answer === 'mom' ? p1 : p2}</span>
                   {' · '}
                   {questionResults[questionResults.length - 1].guesses?.filter(g => g.correct).length ?? 0} correct
                 </div>
@@ -352,7 +360,7 @@ export default function AdminMomOrDad() {
                         <div className="flex-1 min-w-0">
                           <div className="text-sm text-wood font-medium truncate">{q.text}</div>
                           <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold inline-block mt-0.5 ${q.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                            {q.answer === 'mom' ? '👩 Mom' : '👨 Dad'}
+                            {q.answer === 'mom' ? `👩 ${p1}` : `👨 ${p2}`}
                           </span>
                         </div>
                         {alreadyInGame && <span className="text-xs text-sage-mid flex-shrink-0">In game</span>}
@@ -396,7 +404,7 @@ export default function AdminMomOrDad() {
                       <div className={`font-medium text-sm ${isCurrent ? 'text-sage' : 'text-wood'}`}>{q.text}</div>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${q.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                          {q.answer === 'mom' ? '👩 Mom' : '👨 Dad'}
+                          {q.answer === 'mom' ? `👩 ${p1}` : `👨 ${p2}`}
                         </span>
                         {isCurrent && <span className="text-xs text-sage font-semibold">▶ Current</span>}
                         {done && <span className="text-xs text-sage-mid">✓ Done</span>}
@@ -444,11 +452,11 @@ export default function AdminMomOrDad() {
             <div className="flex gap-3">
               <button type="button" onClick={() => setNewAnswer('mom')}
                 className={`flex-1 py-3 rounded-xl font-bold text-base transition border-2 ${newAnswer === 'mom' ? 'bg-pink-100 border-pink-400 text-pink-700' : 'bg-canvas border-sage-light text-sage-mid hover:bg-pink-50'}`}>
-                <MomIcon className="w-5 h-5 mr-1 align-text-bottom" />Mom
+                <MomIcon className="w-5 h-5 mr-1 align-text-bottom" />{p1}
               </button>
               <button type="button" onClick={() => setNewAnswer('dad')}
                 className={`flex-1 py-3 rounded-xl font-bold text-base transition border-2 ${newAnswer === 'dad' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'bg-canvas border-sage-light text-sage-mid hover:bg-blue-50'}`}>
-                <DadIcon className="w-5 h-5 mr-1 align-text-bottom" />Dad
+                <DadIcon className="w-5 h-5 mr-1 align-text-bottom" />{p2}
               </button>
             </div>
           </div>

@@ -4,10 +4,18 @@ import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
 import { CrownIcon, DadIcon, LeaderboardIcon, MedalIcon, MomIcon, MomOrDadIcon, PartyIcon } from '../components/Icons';
 
+function useParentNames(showerConfig) {
+  return {
+    p1: showerConfig?.momName?.trim() || 'Parent A',
+    p2: showerConfig?.dadName?.trim() || 'Parent B',
+  };
+}
+
 export default function GameMomOrDad() {
   const { gameId } = useParams();
-  const { state, playerName, joinGameRoom, submitGuess } = useGame();
+  const { state, playerName, joinGameRoom, submitGuess, showerConfig } = useGame();
   const navigate = useNavigate();
+  const { p1, p2 } = useParentNames(showerConfig);
   const joinedRef = useRef(false);
   const [timeLeft, setTimeLeft] = useState(null);
 
@@ -67,7 +75,7 @@ export default function GameMomOrDad() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-4">
         <div className=" mb-4"><MomOrDadIcon className="w-14 h-14" /></div>
-        <h1 className="text-2xl font-semibold text-wood mb-2">{gameState?.gameName || 'Mommy or Daddy?'}</h1>
+        <h1 className="text-2xl font-semibold text-wood mb-2">{gameState?.gameName || 'Guess Which Parent'}</h1>
         <p className="text-sage-mid text-center mb-6">Waiting for the host to start…</p>
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 px-6 py-4 w-full max-w-sm">
           <p className="text-sm text-sage-mid mb-3 text-center">{participants.length} player{participants.length !== 1 ? 's' : ''} joined</p>
@@ -120,7 +128,7 @@ export default function GameMomOrDad() {
         {myGuess ? (
           <div className="text-center space-y-3">
             <div className={`inline-block px-6 py-4 rounded-2xl font-bold text-xl ${myGuess === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-              You picked {myGuess === 'mom' ? <><MomIcon className="w-6 h-6 mr-1 align-text-bottom" />Mom</> : <><DadIcon className="w-6 h-6 mr-1 align-text-bottom" />Dad</>}
+              You picked {myGuess === 'mom' ? <><MomIcon className="w-6 h-6 mr-1 align-text-bottom" />{p1}</> : <><DadIcon className="w-6 h-6 mr-1 align-text-bottom" />{p2}</>}
             </div>
             <p className="text-sage-mid text-sm">Waiting for others…</p>
             <div className="text-xs text-sage-mid">
@@ -133,13 +141,13 @@ export default function GameMomOrDad() {
               onClick={() => handleGuess('mom')}
               className="flex-1 bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-bold text-2xl py-10 rounded-2xl border-2 border-pink-300 transition"
             >
-              <MomIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">Mom</span>
+              <MomIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">{p1}</span>
             </button>
             <button
               onClick={() => handleGuess('dad')}
               className="flex-1 bg-blue-100 hover:bg-blue-200 active:scale-95 text-blue-700 font-bold text-2xl py-10 rounded-2xl border-2 border-blue-300 transition"
             >
-              <DadIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">Dad</span>
+              <DadIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">{p2}</span>
             </button>
           </div>
         )}
@@ -211,7 +219,7 @@ export default function GameMomOrDad() {
             <div className="text-xs font-semibold text-sage-mid uppercase tracking-wide">Answer</div>
             <p className="font-semibold text-wood">{lastResult.text}</p>
             <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-lg ${lastResult.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-              {lastResult.answer === 'mom' ? <><MomIcon className="w-5 h-5 mr-1 align-text-bottom" />Mom</> : <><DadIcon className="w-5 h-5 mr-1 align-text-bottom" />Dad</>}
+              {lastResult.answer === 'mom' ? <><MomIcon className="w-5 h-5 mr-1 align-text-bottom" />{p1}</> : <><DadIcon className="w-5 h-5 mr-1 align-text-bottom" />{p2}</>}
               <span className="text-sm font-normal ml-1">was correct!</span>
             </div>
             <div className="space-y-2 mt-2">

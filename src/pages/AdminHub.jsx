@@ -64,7 +64,7 @@ export default function AdminHub() {
             </div>
             <div className="flex gap-3">
               <div className="flex-1">
-                <label className="text-xs text-wood-mid block mb-1">Mom's Name <span className="text-wood-light">(optional)</span></label>
+                <label className="text-xs text-wood-mid block mb-1">Parent 1 Name <span className="text-wood-light">(optional)</span></label>
                 <input
                   value={momName}
                   onChange={e => setMomName(e.target.value)}
@@ -73,7 +73,7 @@ export default function AdminHub() {
                 />
               </div>
               <div className="flex-1">
-                <label className="text-xs text-wood-mid block mb-1">Dad's Name <span className="text-wood-light">(optional)</span></label>
+                <label className="text-xs text-wood-mid block mb-1">Parent 2 Name <span className="text-wood-light">(optional)</span></label>
                 <input
                   value={dadName}
                   onChange={e => setDadName(e.target.value)}

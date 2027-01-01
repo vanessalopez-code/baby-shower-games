@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import PlayerAvatar from '../components/PlayerAvatar';
-import { CrownIcon, DadIcon, LeaderboardIcon, MedalIcon, MomIcon, MomOrDadIcon, PartyIcon } from '../components/Icons';
+import { CrownIcon, LeaderboardIcon, MedalIcon, MomOrDadIcon, PartyIcon, UserIcon } from '../components/Icons';
 
 function useParentNames(showerConfig) {
   return {
@@ -128,7 +128,7 @@ export default function GameMomOrDad() {
         {myGuess ? (
           <div className="text-center space-y-3">
             <div className={`inline-block px-6 py-4 rounded-2xl font-bold text-xl ${myGuess === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-              You picked {myGuess === 'mom' ? <><MomIcon className="w-6 h-6 mr-1 align-text-bottom" />{p1}</> : <><DadIcon className="w-6 h-6 mr-1 align-text-bottom" />{p2}</>}
+              You picked {myGuess === 'mom' ? <><UserIcon className="w-6 h-6 mr-1 align-text-bottom" />{p1}</> : <><UserIcon className="w-6 h-6 mr-1 align-text-bottom" />{p2}</>}
             </div>
             <p className="text-sage-mid text-sm">Waiting for others…</p>
             <div className="text-xs text-sage-mid">
@@ -141,13 +141,13 @@ export default function GameMomOrDad() {
               onClick={() => handleGuess('mom')}
               className="flex-1 bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-bold text-2xl py-10 rounded-2xl border-2 border-pink-300 transition"
             >
-              <MomIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">{p1}</span>
+              <UserIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">{p1}</span>
             </button>
             <button
               onClick={() => handleGuess('dad')}
               className="flex-1 bg-blue-100 hover:bg-blue-200 active:scale-95 text-blue-700 font-bold text-2xl py-10 rounded-2xl border-2 border-blue-300 transition"
             >
-              <DadIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">{p2}</span>
+              <UserIcon className="w-14 h-14 mx-auto" /><br /><span className="text-lg">{p2}</span>
             </button>
           </div>
         )}
@@ -219,14 +219,14 @@ export default function GameMomOrDad() {
             <div className="text-xs font-semibold text-sage-mid uppercase tracking-wide">Answer</div>
             <p className="font-semibold text-wood">{lastResult.text}</p>
             <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-lg ${lastResult.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-              {lastResult.answer === 'mom' ? <><MomIcon className="w-5 h-5 mr-1 align-text-bottom" />{p1}</> : <><DadIcon className="w-5 h-5 mr-1 align-text-bottom" />{p2}</>}
+              {lastResult.answer === 'mom' ? <><UserIcon className="w-5 h-5 mr-1 align-text-bottom" />{p1}</> : <><UserIcon className="w-5 h-5 mr-1 align-text-bottom" />{p2}</>}
               <span className="text-sm font-normal ml-1">was correct!</span>
             </div>
             <div className="space-y-2 mt-2">
               {lastResult.guesses.map(g => (
                 <div key={g.name} className="flex items-center gap-3 text-sm">
                   <span className={`text-base ${g.correct ? '' : 'opacity-40'}`}>
-                    {g.guess === 'mom' ? <MomIcon className="w-6 h-6" /> : <DadIcon className="w-6 h-6" />}
+                    {g.guess === 'mom' ? <UserIcon className="w-6 h-6" /> : <UserIcon className="w-6 h-6" />}
                   </span>
                   <span className={`flex-1 ${g.name === playerName ? 'font-semibold text-sage' : 'text-wood'}`}>{g.name}</span>
                   {g.correct

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { DadIcon, LeaderboardIcon, LiveDot, MomIcon, PointerIcon, TimerIcon } from '../components/Icons';
+import { LeaderboardIcon, LiveDot, PointerIcon, TimerIcon, UserIcon } from '../components/Icons';
 
 function useParentNames(showerConfig) {
   return {
@@ -360,7 +360,7 @@ export default function AdminMomOrDad() {
                         <div className="flex-1 min-w-0">
                           <div className="text-sm text-wood font-medium truncate">{q.text}</div>
                           <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold inline-block mt-0.5 ${q.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                            {q.answer === 'mom' ? `👩 ${p1}` : `👨 ${p2}`}
+                            {q.answer === 'mom' ? p1 : p2}
                           </span>
                         </div>
                         {alreadyInGame && <span className="text-xs text-sage-mid flex-shrink-0">In game</span>}
@@ -404,7 +404,7 @@ export default function AdminMomOrDad() {
                       <div className={`font-medium text-sm ${isCurrent ? 'text-sage' : 'text-wood'}`}>{q.text}</div>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold ${q.answer === 'mom' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`}>
-                          {q.answer === 'mom' ? `👩 ${p1}` : `👨 ${p2}`}
+                          {q.answer === 'mom' ? p1 : p2}
                         </span>
                         {isCurrent && <span className="text-xs text-sage font-semibold">▶ Current</span>}
                         {done && <span className="text-xs text-sage-mid">✓ Done</span>}
@@ -452,11 +452,11 @@ export default function AdminMomOrDad() {
             <div className="flex gap-3">
               <button type="button" onClick={() => setNewAnswer('mom')}
                 className={`flex-1 py-3 rounded-xl font-bold text-base transition border-2 ${newAnswer === 'mom' ? 'bg-pink-100 border-pink-400 text-pink-700' : 'bg-canvas border-sage-light text-sage-mid hover:bg-pink-50'}`}>
-                <MomIcon className="w-5 h-5 mr-1 align-text-bottom" />{p1}
+                <UserIcon className="w-5 h-5 mr-1 align-text-bottom" />{p1}
               </button>
               <button type="button" onClick={() => setNewAnswer('dad')}
                 className={`flex-1 py-3 rounded-xl font-bold text-base transition border-2 ${newAnswer === 'dad' ? 'bg-blue-100 border-blue-400 text-blue-700' : 'bg-canvas border-sage-light text-sage-mid hover:bg-blue-50'}`}>
-                <DadIcon className="w-5 h-5 mr-1 align-text-bottom" />{p2}
+                <UserIcon className="w-5 h-5 mr-1 align-text-bottom" />{p2}
               </button>
             </div>
           </div>

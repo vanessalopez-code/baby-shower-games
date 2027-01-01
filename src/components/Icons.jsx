@@ -72,14 +72,12 @@ export function MomOrDadIcon(props) {
         d="M6 17a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v20a9 9 0 0 1-9 9H25L14 57l2-11h-1a9 9 0 0 1-9-9z"
         fill={SAGE}
       />
-      {/* mom */}
-      <circle cx="20" cy="15" r="3" fill={OAT} strokeWidth="2" />
-      <circle cx="20" cy="23" r="5.5" fill={OAT} strokeWidth="2" />
-      <path d="M11 39a9 7 0 0 1 18 0z" fill={OAT} strokeWidth="2" />
-      {/* dad */}
-      <circle cx="35" cy="23" r="5.5" fill={OAT} strokeWidth="2" />
-      <path d="M31.5 26.5q3.5-2.5 7 0q-3.5 1.5-7 0z" fill={INK} strokeWidth="1" />
-      <path d="M26 39a9 7 0 0 1 18 0z" fill={OAT} strokeWidth="2" />
+      {/* person 1 — neutral */}
+      <circle cx="22" cy="21" r="5" fill={OAT} />
+      <path d="M12 39a10 8 0 0 1 20 0z" fill={OAT} />
+      {/* person 2 — neutral */}
+      <circle cx="38" cy="21" r="5" fill={OAT} />
+      <path d="M28 39a10 8 0 0 1 20 0z" fill={OAT} />
       {/* ? */}
       <path d="M48 19q0-4 3.5-4t3.5 3q0 2-2.2 3-1.3.7-1.3 2.5" stroke={HONEY} strokeWidth="3" />
       <circle cx="51.5" cy="27.5" r="1.4" fill={HONEY} stroke="none" />

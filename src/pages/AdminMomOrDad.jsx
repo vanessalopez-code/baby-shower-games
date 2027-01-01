@@ -146,20 +146,24 @@ export default function AdminMomOrDad() {
     e.preventDefault();
     if (!newText.trim()) return;
     setAddingQ(true);
-    const res = await api(`/admin/games/${gameId}/questions`, { text: newText.trim(), answer: newAnswer });
-    if (res.ok) {
-      setQuestions(q => [...q, res.question]);
-      if (saveToLib) {
-        const libRes = await api('/admin/question-library', { text: newText.trim(), answer: newAnswer });
-        if (libRes.ok) setQLibrary(l => [...l, libRes.question]);
+    try {
+      const res = await api(`/admin/games/${gameId}/questions`, { text: newText.trim(), answer: newAnswer });
+      if (res.ok) {
+        setQuestions(q => [...q, res.question]);
+        if (saveToLib) {
+          const libRes = await api('/admin/question-library', { text: newText.trim(), answer: newAnswer });
+          if (libRes.ok) setQLibrary(l => [...l, libRes.question]);
+        }
+        setNewText('');
+        setNewAnswer('mom');
+        setSaveToLib(false);
+        setAddMsg(saveToLib ? 'Question added + saved to library!' : 'Question added!');
+        setTimeout(() => setAddMsg(''), 2500);
+      } else {
+        setAddMsg(res.error || 'Server error — please try again');
       }
-      setNewText('');
-      setNewAnswer('mom');
-      setSaveToLib(false);
-      setAddMsg(saveToLib ? 'Question added + saved to library!' : 'Question added!');
-      setTimeout(() => setAddMsg(''), 2500);
-    } else {
-      setAddMsg(res.error || 'Failed to add question');
+    } catch {
+      setAddMsg('Network error — please try again');
     }
     setAddingQ(false);
   };

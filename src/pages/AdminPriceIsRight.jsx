@@ -27,6 +27,8 @@ export default function AdminPriceIsRight() {
   const [libMsg, setLibMsg] = useState('');
   const [editingLibId, setEditingLibId] = useState(null);
   const [editLibForm, setEditLibForm] = useState({ name: '', price: '', imageUrl: '' });
+  const [starting, setStarting] = useState(false);
+  const [startedBanner, setStartedBanner] = useState(false);
 
   if (sessionStorage.getItem('adminAuthed') !== 'yes') {
     return <Navigate to="/admin" replace />;
@@ -119,9 +121,16 @@ export default function AdminPriceIsRight() {
   };
 
   const handleStartGame = async () => {
+    setStarting(true);
     await saveSettings();
     const res = await api(`/admin/games/${gameId}/start-round`, {});
-    if (res.error) setMsg(res.error);
+    setStarting(false);
+    if (res.error) {
+      setMsg(res.error);
+    } else {
+      setStartedBanner(true);
+      setTimeout(() => setStartedBanner(false), 3000);
+    }
   };
 
   const handleNextRound = async () => {
@@ -382,11 +391,24 @@ export default function AdminPriceIsRight() {
             {!gameActive && (
               <button
                 onClick={handleStartGame}
-                disabled={items.length === 0}
-                className="w-full bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3.5 rounded-full text-base transition"
+                disabled={items.length === 0 || starting}
+                className="w-full bg-sage hover:bg-sage-mid disabled:opacity-60 text-white font-semibold py-3.5 rounded-full text-base transition flex items-center justify-center gap-2"
               >
-                {items.length === 0 ? 'Add items below to start' : '▶  Start Game'}
+                {starting ? (
+                  <>
+                    <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3"/>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                    </svg>
+                    Starting…
+                  </>
+                ) : items.length === 0 ? 'Add items below to start' : '▶  Start Game'}
               </button>
+            )}
+            {startedBanner && (
+              <div className="w-full bg-sage text-white text-sm font-semibold py-3 rounded-full text-center animate-pulse">
+                🎉 Game started! Round 1 is live.
+              </div>
             )}
             {msg && <p className="text-sm text-red-400">{msg}</p>}
           </div>

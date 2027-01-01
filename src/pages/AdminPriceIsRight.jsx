@@ -429,7 +429,7 @@ export default function AdminPriceIsRight() {
                     className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-wood placeholder-sage-mid focus:outline-none focus:ring-2 focus:ring-sage-light text-sm"
                   />
 
-                  <div className="space-y-2 max-h-72 overflow-y-scroll pr-1" style={{ scrollbarWidth: 'thin', scrollbarColor: '#BCCFBD transparent' }}>
+                  <div className="space-y-2 max-h-72 scrollbar-thin pr-1">
                     {filteredLibrary.map(item => {
                       const sel = selectedLibIds.has(item.id);
                       const alreadyInGame = items.some(i => i.name.toLowerCase() === item.name.toLowerCase());

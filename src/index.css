@@ -17,6 +17,23 @@ body {
   100% { background-position: 0% 50%; }
 }
 
+/* Always-visible thin scrollbar for webkit + firefox */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #BCCFBD transparent;
+  overflow-y: scroll;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: #BCCFBD;
+  border-radius: 99px;
+}
+
 /* Playful brand display style: Fraunces with its soft, wonky axes turned up */
 .font-fun {
   font-family: 'Fraunces', Georgia, serif;

@@ -187,20 +187,22 @@ export default function AdminMomOrDad() {
 
             {/* Timer mode */}
             <div>
-              <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Timer Mode</label>
-              <div className="flex gap-2">
-                {[['auto', <><TimerIcon className="w-4 h-4 mr-1 align-text-bottom" />Auto</>],
-                  ['manual', <><PointerIcon className="w-4 h-4 mr-1 align-text-bottom" />Manual</>]].map(([mode, label]) => (
-                  <button key={mode} type="button"
-                    onClick={() => setTimerMode(mode)}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition border-2 ${timerMode === mode ? 'bg-sage text-white border-sage' : 'bg-canvas text-wood-mid border-sage-light hover:bg-sage-pale'}`}
-                  >{label}</button>
-                ))}
+              <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Timer</label>
+              <div className="flex rounded-xl overflow-hidden border border-sage-light">
+                <button onClick={() => setTimerMode('auto')}
+                  className={`flex-1 py-2.5 text-sm font-semibold transition ${timerMode === 'auto' ? 'bg-sage text-white' : 'bg-canvas text-sage-mid hover:bg-sage-pale'}`}
+                >Auto</button>
+                <button onClick={() => setTimerMode('manual')}
+                  className={`flex-1 py-2.5 text-sm font-semibold transition border-l border-sage-light ${timerMode === 'manual' ? 'bg-sage text-white' : 'bg-canvas text-sage-mid hover:bg-sage-pale'}`}
+                >Manual</button>
+                <button onClick={() => setTimerMode('all-guessed')}
+                  className={`flex-1 py-2.5 text-sm font-semibold transition border-l border-sage-light ${timerMode === 'all-guessed' ? 'bg-sage text-white' : 'bg-canvas text-sage-mid hover:bg-sage-pale'}`}
+                >All Guessed</button>
               </div>
               {timerMode === 'auto' && (
                 <div className="mt-3">
                   <div className="flex justify-between text-xs text-wood-mid mb-1">
-                    <span>Timer</span><span className="font-semibold">{globalTimer}s</span>
+                    <span>Seconds per question</span><span className="font-semibold">{globalTimer}s</span>
                   </div>
                   <input type="range" min={10} max={120} step={5}
                     value={globalTimer}
@@ -209,6 +211,9 @@ export default function AdminMomOrDad() {
                   />
                   <div className="flex justify-between text-xs text-sage-mid mt-1"><span>10s</span><span>120s</span></div>
                 </div>
+              )}
+              {timerMode === 'all-guessed' && (
+                <p className="mt-2 text-xs text-sage-mid">Round ends automatically once <strong className="text-wood">every player guesses</strong>.</p>
               )}
               {timerMode === 'manual' && (
                 <p className="mt-2 text-xs text-sage-mid">You'll click <strong className="text-wood">Close Guessing</strong> manually after each question.</p>

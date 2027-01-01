@@ -867,6 +867,18 @@ wss.on('connection', ws => {
         const qId = game.gameState.currentQuestion.id;
         if (game.gameState.participants[name].guesses[qId] !== undefined) return; // no changing answer
         game.gameState.participants[name].guesses[qId] = guess;
+
+        if (game.gameSettings.timerMode === 'all-guessed') {
+          const registeredNames = [...players.keys()];
+          const allGuessed = registeredNames.length > 0 && registeredNames.every(pName => {
+            const participant = game.gameState.participants[pName];
+            return participant && participant.guesses[qId] !== undefined;
+          });
+          if (allGuessed) {
+            setTimeout(() => endMoDRound(game, qId), 300);
+            return;
+          }
+        }
       } else {
         if (!game.gameState.currentItem) return;
         const itemId = game.gameState.currentItem.id;

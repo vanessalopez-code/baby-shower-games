@@ -10,6 +10,7 @@ export default function AdminBabyFood() {
 
   const [foods, setFoods] = useState([]);
   const [gameInfo, setGameInfo] = useState(null);
+  const [fakeFlavorsCount, setFakeFlavorsCount] = useState(5);
   const [correct, setCorrect] = useState('');
   const [fakes, setFakes] = useState(['', '', '', '', '']);
   const [adding, setAdding] = useState(false);
@@ -21,13 +22,24 @@ export default function AdminBabyFood() {
   const phase = gameState?.phase || gameInfo?.phase || 'lobby';
 
   const load = async () => {
-    const [foodsData, gamesData] = await Promise.all([
+    const [foodsData, gamesData, settingsData] = await Promise.all([
       adminGet(`/admin/games/${gameId}/baby-foods`),
       adminGet('/admin/games'),
+      adminGet(`/admin/games/${gameId}/settings`),
     ]);
     setFoods(foodsData || []);
     const g = (gamesData || []).find(g => g.id === gameId);
     if (g) setGameInfo(g);
+    const count = settingsData?.fakeFlavorsCount ?? 5;
+    setFakeFlavorsCount(count);
+    setFakes(Array(count).fill(''));
+  };
+
+  const saveFakeFlavorsCount = async (count) => {
+    setFakeFlavorsCount(count);
+    setFakes(Array(count).fill(''));
+    setCorrect('');
+    await api(`/admin/games/${gameId}/settings`, { fakeFlavorsCount: count });
   };
 
   useEffect(() => { load(); }, [gameId]);
@@ -42,7 +54,7 @@ export default function AdminBabyFood() {
     e.preventDefault();
     setError('');
     if (!correct.trim()) return setError('Enter the correct flavor');
-    if (fakes.some(f => !f.trim())) return setError('All 5 fake flavors are required');
+    if (fakes.some(f => !f.trim())) return setError(`All ${fakeFlavorsCount} fake flavors are required`);
     setAdding(true);
     const result = await api(`/admin/games/${gameId}/baby-foods`, { correctFlavor: correct.trim(), fakeFlavors: fakes });
     if (result.ok) {
@@ -155,6 +167,34 @@ export default function AdminBabyFood() {
           </div>
         )}
 
+        {/* Settings */}
+        {phase === 'lobby' && (
+          <div className="bg-white rounded-2xl shadow p-4 border border-sage-light/30">
+            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Game Settings</div>
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm font-medium text-wood">Fake flavors per food</div>
+                <div className="text-xs text-sage-mid">Players pick from {fakeFlavorsCount + 1} options (1 correct + {fakeFlavorsCount} fake)</div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => fakeFlavorsCount > 1 && saveFakeFlavorsCount(fakeFlavorsCount - 1)}
+                  disabled={fakeFlavorsCount <= 1}
+                  className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
+                >−</button>
+                <span className="w-6 text-center font-bold text-wood text-lg">{fakeFlavorsCount}</span>
+                <button
+                  type="button"
+                  onClick={() => fakeFlavorsCount < 5 && saveFakeFlavorsCount(fakeFlavorsCount + 1)}
+                  disabled={fakeFlavorsCount >= 5}
+                  className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
+                >+</button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Add food form */}
         {phase === 'lobby' && (
           <form onSubmit={addFood} className="bg-white rounded-2xl shadow p-4 border border-sage-light/30 space-y-3">
@@ -173,7 +213,7 @@ export default function AdminBabyFood() {
             </div>
 
             <div>
-              <label className="text-xs text-wood-mid block mb-1">5 Fake Flavors</label>
+              <label className="text-xs text-wood-mid block mb-1">{fakeFlavorsCount} Fake Flavor{fakeFlavorsCount !== 1 ? 's' : ''}</label>
               <div className="space-y-2">
                 {fakes.map((f, i) => (
                   <input

@@ -150,7 +150,7 @@ function createGame(name, gameType = 'price-is-right') {
     gameType,
     // Price Is Right fields
     adminItems: [],
-    gameSettings: { timerMode: 'auto', globalTimer: gameType === 'mom-or-dad' ? 30 : 60, maxPrice: 500 },
+    gameSettings: { timerMode: 'auto', globalTimer: gameType === 'mom-or-dad' ? 30 : 60, maxPrice: 500, fakeFlavorsCount: 5 },
     // Mom or Dad fields
     questions: [],
     // Baby Food fields
@@ -435,10 +435,11 @@ app.get('/admin/games/:gameId/settings', (req, res) => {
 
 app.post('/admin/games/:gameId/settings', (req, res) => {
   const game = getGame(req, res); if (!game) return;
-  const { timerMode, globalTimer, maxPrice } = req.body;
+  const { timerMode, globalTimer, maxPrice, fakeFlavorsCount } = req.body;
   if (timerMode) game.gameSettings.timerMode = timerMode;
   if (globalTimer !== undefined) game.gameSettings.globalTimer = Number(globalTimer);
   if (maxPrice !== undefined) game.gameSettings.maxPrice = Number(maxPrice);
+  if (fakeFlavorsCount !== undefined) game.gameSettings.fakeFlavorsCount = Math.min(5, Math.max(1, Number(fakeFlavorsCount)));
   broadcastToGame(game.id, publicState(game));
   saveState();
   res.json({ ok: true, gameSettings: game.gameSettings });
@@ -514,8 +515,9 @@ app.get('/admin/games/:gameId/baby-foods', (req, res) => {
 app.post('/admin/games/:gameId/baby-foods', (req, res) => {
   const game = getGame(req, res); if (!game) return;
   const { correctFlavor, fakeFlavors } = req.body;
-  if (!correctFlavor?.trim() || !Array.isArray(fakeFlavors) || fakeFlavors.length !== 5) {
-    return res.status(400).json({ error: 'correctFlavor and 5 fakeFlavors required' });
+  const required = game.gameSettings.fakeFlavorsCount ?? 5;
+  if (!correctFlavor?.trim() || !Array.isArray(fakeFlavors) || fakeFlavors.length !== required) {
+    return res.status(400).json({ error: `correctFlavor and ${required} fakeFlavors required` });
   }
   const number = game.babyFoods.length + 1;
   const food = { id: Date.now().toString(), number, correctFlavor: correctFlavor.trim(), fakeFlavors: fakeFlavors.map(f => f.trim()) };

@@ -21,7 +21,11 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-app.use('/admin', requireAdmin);
+// Only protect API routes under /admin — not frontend page routes served by the SPA
+app.use('/admin/games', requireAdmin);
+app.use('/admin/library', requireAdmin);
+app.use('/admin/shower-config', requireAdmin);
+app.use('/admin/players', requireAdmin);
 
 // Serve built frontend in production
 const distPath = join(__dirname, '../dist');

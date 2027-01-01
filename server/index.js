@@ -24,6 +24,7 @@ function requireAdmin(req, res, next) {
 // Only protect API routes under /admin — not frontend page routes served by the SPA
 app.use('/admin/games', requireAdmin);
 app.use('/admin/library', requireAdmin);
+app.use('/admin/question-library', requireAdmin);
 app.use('/admin/shower-config', requireAdmin);
 app.use('/admin/players', requireAdmin);
 
@@ -77,6 +78,7 @@ app.delete('/admin/players/:name', (req, res) => {
 // --- Item Library (global, persists across games) ---
 
 let itemLibrary = []; // [{ id, name, price, imageUrl, savedAt }]
+let questionLibrary = []; // [{ id, text, answer, savedAt }]
 
 // --- Multi-game state ---
 
@@ -93,6 +95,7 @@ function saveState() {
     const serialized = {
       showerConfig,
       itemLibrary,
+      questionLibrary,
       games: [...games.entries()].map(([id, g]) => [id, {
         id: g.id,
         name: g.name,
@@ -118,6 +121,7 @@ function loadState() {
     const data = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
     if (data.showerConfig) Object.assign(showerConfig, data.showerConfig);
     if (Array.isArray(data.itemLibrary)) itemLibrary = data.itemLibrary;
+    if (Array.isArray(data.questionLibrary)) questionLibrary = data.questionLibrary;
     if (Array.isArray(data.games)) {
       data.games.forEach(([id, g]) => {
         games.set(id, {
@@ -719,6 +723,45 @@ app.delete('/admin/library/:id', (req, res) => {
   itemLibrary = itemLibrary.filter(i => i.id !== req.params.id);
   saveState();
   res.json({ ok: true });
+});
+
+// --- Question Library ---
+
+app.get('/admin/question-library', (req, res) => {
+  res.json(questionLibrary);
+});
+
+app.post('/admin/question-library', (req, res) => {
+  const { text, answer } = req.body;
+  if (!text?.trim() || !['mom', 'dad'].includes(answer)) return res.status(400).json({ error: 'text and answer (mom|dad) required' });
+  const exists = questionLibrary.some(q => q.text.toLowerCase() === text.toLowerCase());
+  if (exists) return res.status(409).json({ error: 'Question already in library' });
+  const question = { id: Date.now().toString(), text: text.trim(), answer, savedAt: Date.now() };
+  questionLibrary.push(question);
+  saveState();
+  res.json({ ok: true, question });
+});
+
+app.delete('/admin/question-library/:id', (req, res) => {
+  questionLibrary = questionLibrary.filter(q => q.id !== req.params.id);
+  saveState();
+  res.json({ ok: true });
+});
+
+app.post('/admin/games/:gameId/questions/from-library', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  const { questionIds } = req.body;
+  if (!Array.isArray(questionIds) || questionIds.length === 0) return res.status(400).json({ error: 'questionIds array required' });
+  const added = [];
+  for (const qId of questionIds) {
+    const libQ = questionLibrary.find(q => q.id === qId);
+    if (!libQ) continue;
+    const question = { id: Date.now().toString() + Math.random().toString(36).slice(2), text: libQ.text, answer: libQ.answer };
+    game.questions.push(question);
+    added.push(question);
+  }
+  saveState();
+  res.json({ ok: true, added });
 });
 
 // Add one or more library items to a game

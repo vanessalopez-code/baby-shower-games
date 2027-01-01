@@ -15,6 +15,7 @@ export default function AdminBabyFood() {
   const [fakes, setFakes] = useState(['', '', '', '', '']);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
+  const [settingsSaved, setSettingsSaved] = useState(false);
   const [dragIndex, setDragIndex] = useState(null);
   const [dragOverIndex, setDragOverIndex] = useState(null);
 
@@ -204,15 +205,24 @@ export default function AdminBabyFood() {
               </div>
             )}
 
-            {/* Start game */}
+            {/* Save settings + Start game */}
             {phase === 'lobby' && (
-              <button
-                onClick={startGame}
-                disabled={foods.length === 0}
-                className="w-full bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3.5 rounded-full text-base transition flex items-center justify-center gap-2"
-              >
-                {foods.length === 0 ? 'Add foods below to start' : `▶  Start Game (${foods.length} food${foods.length !== 1 ? 's' : ''})`}
-              </button>
+              <>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => { setSettingsSaved(true); setTimeout(() => setSettingsSaved(false), 2000); }}
+                    className="flex-1 bg-honey-pale hover:bg-honey-light/40 text-honey border border-honey-light font-semibold py-2.5 rounded-full text-sm transition"
+                  >Save Settings</button>
+                  {settingsSaved && <span className="text-sm text-sage font-medium">✓ Saved</span>}
+                </div>
+                <button
+                  onClick={startGame}
+                  disabled={foods.length === 0}
+                  className="w-full bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3.5 rounded-full text-base transition"
+                >
+                  {foods.length === 0 ? 'Add foods below to start' : `▶  Start Game (${foods.length} food${foods.length !== 1 ? 's' : ''})`}
+                </button>
+              </>
             )}
           </div>
         </div>

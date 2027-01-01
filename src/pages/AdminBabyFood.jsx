@@ -5,7 +5,7 @@ import { BabyFoodIcon, FlagIcon, PartyIcon } from '../components/Icons';
 
 export default function AdminBabyFood() {
   const { gameId } = useParams();
-  const { api, adminGet, API_URL, state } = useGame();
+  const { api, adminGet, API_URL, state, allPlayers } = useGame();
   const navigate = useNavigate();
 
   const [foods, setFoods] = useState([]);
@@ -82,6 +82,14 @@ export default function AdminBabyFood() {
     await api(`/admin/games/${gameId}/end-game`);
   };
 
+  const handleReset = async () => {
+    if (!confirm('Reset this game? This clears all foods and scores.')) return;
+    await api(`/admin/games/${gameId}/reset`, {});
+    await load();
+  };
+
+  const logout = () => { sessionStorage.removeItem('adminAuthed'); navigate('/'); };
+
   const handleDragStart = (e, index) => {
     setDragIndex(index);
     e.dataTransfer.effectAllowed = 'move';
@@ -116,46 +124,98 @@ export default function AdminBabyFood() {
       <div className="bg-white shadow-sm px-4 py-3 flex items-center justify-between sticky top-0 z-10 border-b border-sage-light/30">
         <div>
           <div className="font-semibold text-wood text-base">{gameInfo?.name || 'Baby Food Game'}</div>
-          <div className="text-xs text-sage-mid capitalize">{phase}</div>
+          <div className="text-xs text-sage-mid">Admin · Baby Food</div>
         </div>
-        <button onClick={() => navigate('/admin/baby-food')} className="text-sm text-wood-light hover:text-wood-mid transition">← Back</button>
+        <div className="flex gap-3 items-center">
+          {players.length > 0 && <span className="text-xs text-sage-mid">{players.length} joined</span>}
+          <button onClick={() => navigate('/admin/baby-food')} className="text-sm text-wood-light hover:text-wood-mid transition">← Games</button>
+          <button onClick={logout} className="text-sm text-red-400 hover:text-red-500 transition">Logout</button>
+        </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 pt-6 space-y-6">
+      <div className="max-w-2xl mx-auto px-4 pt-5 space-y-5">
 
-        {/* Phase controls */}
-        {phase === 'lobby' && (
-          <div className="bg-white rounded-2xl shadow p-4 border border-sage-light/30">
-            <div className="text-sm text-wood-mid mb-3">Add all baby foods below, then start the game when ready.</div>
-            <button
-              onClick={startGame}
-              disabled={foods.length === 0}
-              className="w-full bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3 rounded-full transition"
-            >
-              <BabyFoodIcon className="w-5 h-5 mr-1 align-text-bottom" />Start Game ({foods.length} food{foods.length !== 1 ? 's' : ''})
-            </button>
+        {/* ── GAME SETTINGS ── */}
+        <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+          <div className="bg-sage px-5 py-3">
+            <h2 className="text-white font-semibold text-base">Game Settings</h2>
           </div>
-        )}
+          <div className="p-5 space-y-5">
 
-        {phase === 'active' && (
-          <div className="bg-white rounded-2xl shadow p-4 border border-sage-light/30">
-            <div className="text-sm text-wood-mid mb-1">Game is live. Participants are submitting guesses.</div>
-            <div className="text-xs text-sage-mid mb-3">{submittedCount} / {players.length} submitted</div>
-            <button
-              onClick={endGame}
-              className="w-full bg-wood hover:bg-wood-mid text-white font-semibold py-3 rounded-full transition"
-            >
-              <FlagIcon className="w-5 h-5 mr-1 align-text-bottom" />End Game & Reveal Answers
-            </button>
-          </div>
-        )}
+            {/* Fake flavors count — lobby only */}
+            {phase === 'lobby' && (
+              <div>
+                <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Fake flavors per food</label>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <button type="button"
+                      onClick={() => fakeFlavorsCount > 1 && saveFakeFlavorsCount(fakeFlavorsCount - 1)}
+                      disabled={fakeFlavorsCount <= 1}
+                      className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
+                    >−</button>
+                    <span className="w-6 text-center font-bold text-wood text-lg">{fakeFlavorsCount}</span>
+                    <button type="button"
+                      onClick={() => fakeFlavorsCount < 5 && saveFakeFlavorsCount(fakeFlavorsCount + 1)}
+                      disabled={fakeFlavorsCount >= 5}
+                      className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
+                    >+</button>
+                  </div>
+                  <span className="text-xs text-sage-mid">Players pick from {fakeFlavorsCount + 1} options (1 correct + {fakeFlavorsCount} fake)</span>
+                </div>
+              </div>
+            )}
 
-        {phase === 'revealed' && (
-          <div className="bg-white rounded-2xl shadow p-4 border border-sage-light/30 text-center">
-            <div className=" mb-1"><PartyIcon className="w-9 h-9" /></div>
-            <div className="font-semibold text-wood">Game complete! Answers revealed.</div>
+            {/* Active status chips */}
+            {phase !== 'lobby' && (
+              <div className="border-t border-sage-light/30 pt-4">
+                <div className="flex flex-wrap gap-2 mb-3">
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                    phase === 'active'   ? 'bg-sage-pale text-sage border-sage-light' :
+                    phase === 'revealed' ? 'bg-honey-pale text-honey border-honey-light' :
+                    'bg-wood-pale text-wood-mid border-wood-light/40'
+                  }`}>{phase}</span>
+                  {phase === 'active' && (
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                      submittedCount === players.length && players.length > 0
+                        ? 'bg-sage-pale text-sage border-sage-light'
+                        : 'bg-honey-pale text-honey border-honey-light'
+                    }`}>
+                      {submittedCount}/{players.length} submitted{submittedCount === players.length && players.length > 0 ? ' ✓' : ' — waiting'}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {phase === 'active' && (
+                    <button onClick={endGame}
+                      className="bg-wood-pale hover:bg-wood-light/30 text-wood-mid border border-wood-light/40 px-4 py-2 rounded-xl font-semibold text-sm transition">
+                      <FlagIcon className="w-4 h-4 mr-1 align-text-bottom" />End Game & Reveal
+                    </button>
+                  )}
+                  {phase === 'revealed' && (
+                    <div className="flex items-center gap-2 text-sm text-sage font-medium">
+                      <PartyIcon className="w-5 h-5" />Game complete! Answers revealed.
+                    </div>
+                  )}
+                  <button onClick={handleReset}
+                    className="bg-red-50 hover:bg-red-100 text-red-400 border border-red-200 px-4 py-2 rounded-xl font-semibold text-sm transition">
+                    🗑 Reset All
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Start game */}
+            {phase === 'lobby' && (
+              <button
+                onClick={startGame}
+                disabled={foods.length === 0}
+                className="w-full bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3.5 rounded-full text-base transition flex items-center justify-center gap-2"
+              >
+                {foods.length === 0 ? 'Add foods below to start' : `▶  Start Game (${foods.length} food${foods.length !== 1 ? 's' : ''})`}
+              </button>
+            )}
           </div>
-        )}
+        </div>
 
         {/* Players */}
         {players.length > 0 && (

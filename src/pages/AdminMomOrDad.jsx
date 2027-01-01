@@ -19,7 +19,7 @@ function textColor(hex) {
 
 export default function AdminMomOrDad() {
   const { gameId } = useParams();
-  const { api, adminGet, state, API_URL, showerConfig } = useGame();
+  const { api, adminGet, state, API_URL, showerConfig, allPlayers } = useGame();
   const { p1, p2, c1, c2 } = useParents(showerConfig);
   const navigate = useNavigate();
 
@@ -65,6 +65,8 @@ export default function AdminMomOrDad() {
   const nextIndex = currentQIndex + 1;
   const hasMoreQuestions = nextIndex < questions.length;
   const allDone = canStart && questions.length > 0 && !hasMoreQuestions;
+  const guessedCount = participants.filter(p => p.hasGuessed).length;
+  const totalForMode = timerMode === 'all-guessed' ? allPlayers.length : participants.length;
 
   const fetchAll = useCallback(async () => {
     const [gamesData, qs, sets, lib] = await Promise.all([
@@ -101,6 +103,12 @@ export default function AdminMomOrDad() {
 
   const endRound = () => api(`/admin/games/${gameId}/end-round`, {});
   const endGame = () => api(`/admin/games/${gameId}/end-game`, {});
+  const handleReset = async () => {
+    if (!confirm('Reset this game? This clears all questions and scores.')) return;
+    await api(`/admin/games/${gameId}/reset`, {});
+    fetchAll();
+  };
+  const logout = () => { sessionStorage.removeItem('adminAuthed'); navigate('/'); };
 
   const handleNextRound = () => api(`/admin/games/${gameId}/start-round`, {});
 
@@ -223,35 +231,33 @@ export default function AdminMomOrDad() {
   const handleDragEnd = () => { setDragIndex(null); setDragOverIndex(null); };
 
   return (
-    <div className="min-h-screen pb-10">
+    <div className="min-h-screen bg-canvas pb-16">
 
-      <div className="max-w-2xl mx-auto px-4 pt-4 space-y-5">
+      {/* ── TOP BAR ── */}
+      <div className="bg-white shadow-sm px-4 py-3 flex items-center justify-between sticky top-0 z-10 border-b border-sage-light/30">
+        <div>
+          <div className="font-semibold text-wood text-base">{gameInfo?.name || 'Guess Which Parent'}</div>
+          <div className="text-xs text-sage-mid">Admin · Guess Which Parent</div>
+        </div>
+        <div className="flex gap-3 items-center">
+          {participants.length > 0 && <span className="text-xs text-sage-mid">{participants.length} joined</span>}
+          <button onClick={() => navigate('/admin/mom-or-dad')} className="text-sm text-wood-light hover:text-wood-mid transition">← Games</button>
+          <button onClick={logout} className="text-sm text-red-400 hover:text-red-500 transition">Logout</button>
+        </div>
+      </div>
 
-        {/* ── SETTINGS + GAME CONTROLS ── */}
+      <div className="max-w-2xl mx-auto px-4 pt-5 space-y-5">
+
+        {/* ── GAME SETTINGS ── */}
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
-          <div className="bg-sage px-5 py-3 flex items-center justify-between">
+          <div className="bg-sage px-5 py-3">
             <h2 className="text-white font-semibold text-base">Game Settings</h2>
           </div>
-          <div className="px-5 pt-5 pb-4 space-y-5">
-
-            {/* Header row */}
-            <div className="flex items-center justify-between">
-              <div>
-                <button onClick={() => navigate('/admin/mom-or-dad')} className="text-xs text-wood-light hover:text-wood-mid transition">← Games</button>
-                <div className="font-semibold text-wood text-base mt-0.5">{gameInfo?.name || 'Loading…'}</div>
-              </div>
-              <span className={`text-xs px-2.5 py-1 rounded-full border font-semibold ${
-                phase === 'active' ? 'bg-sage-pale text-sage border-sage-light' :
-                phase === 'leaderboard' ? 'bg-honey-pale text-honey border-honey-light' :
-                'bg-wood-pale text-wood-mid border-wood-light/40'
-              }`}>
-                {phase === 'active' ? <><LiveDot /> Live</> : phase === 'leaderboard' ? 'Leaderboard' : 'Lobby'}
-              </span>
-            </div>
+          <div className="p-5 space-y-5">
 
             {/* Timer mode */}
             <div>
-              <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-2">Timer</label>
+              <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Timer</label>
               <div className="flex rounded-xl overflow-hidden border border-sage-light">
                 <button onClick={() => setTimerMode('auto')}
                   className={`flex-1 py-2.5 text-sm font-semibold transition ${timerMode === 'auto' ? 'bg-sage text-white' : 'bg-canvas text-sage-mid hover:bg-sage-pale'}`}
@@ -263,71 +269,76 @@ export default function AdminMomOrDad() {
                   className={`flex-1 py-2.5 text-sm font-semibold transition border-l border-sage-light ${timerMode === 'all-guessed' ? 'bg-sage text-white' : 'bg-canvas text-sage-mid hover:bg-sage-pale'}`}
                 >All Guessed</button>
               </div>
-              {timerMode === 'auto' && (
-                <div className="mt-3">
-                  <div className="flex justify-between text-xs text-wood-mid mb-1">
-                    <span>Seconds per question</span><span className="font-semibold">{globalTimer}s</span>
-                  </div>
-                  <input type="range" min={10} max={120} step={5}
+              {timerMode === 'auto' ? (
+                <div className="mt-3 flex items-center gap-3">
+                  <label className="text-sm text-wood whitespace-nowrap">Seconds per question:</label>
+                  <input
+                    type="number" min="5" max="300"
                     value={globalTimer}
-                    onChange={e => setGlobalTimer(Number(e.target.value))}
-                    className="w-full accent-sage"
+                    onChange={e => setGlobalTimer(Math.max(5, Number(e.target.value)))}
+                    className="w-20 bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-wood text-center font-semibold focus:outline-none focus:ring-2 focus:ring-sage-light"
                   />
-                  <div className="flex justify-between text-xs text-sage-mid mt-1"><span>10s</span><span>120s</span></div>
+                  <span className="text-xs text-sage-mid">closes automatically</span>
                 </div>
-              )}
-              {timerMode === 'all-guessed' && (
-                <p className="mt-2 text-xs text-sage-mid">Round ends automatically once <strong className="text-wood">every player guesses</strong>.</p>
-              )}
-              {timerMode === 'manual' && (
-                <p className="mt-2 text-xs text-sage-mid">You'll click <strong className="text-wood">Close Guessing</strong> manually after each question.</p>
+              ) : timerMode === 'all-guessed' ? (
+                <p className="mt-3 text-sm text-sage-mid">Round ends automatically once <strong className="text-wood">every player guesses</strong>. Use the override below if someone leaves early.</p>
+              ) : (
+                <p className="mt-3 text-sm text-sage-mid">You'll click <strong className="text-wood">Close Guessing</strong> manually after each question.</p>
               )}
             </div>
 
-            {/* Active round status */}
-            {gameActive && currentQ && phase === 'active' && (
-              <div className="bg-sage-pale rounded-xl p-4 border border-sage-light">
-                <div className="text-xs font-semibold text-sage-mid uppercase tracking-wide mb-1">Current Question</div>
-                <div className="font-semibold text-wood text-sm">{currentQ.text}</div>
-                <div className="text-xs text-sage-mid mt-1">
-                  {participants.filter(p => p.hasGuessed).length} / {participants.length} guessed
-                </div>
-              </div>
-            )}
-
-            {gameActive && phase === 'leaderboard' && questionResults.length > 0 && (
-              <div className="bg-honey-pale rounded-xl p-4 border border-honey-light">
-                <div className="text-xs font-semibold text-honey uppercase tracking-wide mb-1">Last Question</div>
-                <div className="font-semibold text-wood text-sm">{questionResults[questionResults.length - 1].text}</div>
-                <div className="text-xs text-sage-mid mt-1">
-                  Answer: <span className="font-semibold">{questionResults[questionResults.length - 1].answer === 'mom' ? p1 : p2}</span>
-                  {' · '}
-                  {questionResults[questionResults.length - 1].guesses?.filter(g => g.correct).length ?? 0} correct
-                </div>
-              </div>
-            )}
-
-            {/* Round action buttons */}
+            {/* Active round status chips + controls */}
             {gameActive && (
-              <div className="flex gap-2 flex-wrap">
-                {phase === 'active' && (
-                  <button onClick={endRound}
-                    className="flex-1 bg-wood text-white font-semibold py-3 rounded-full hover:bg-wood-mid transition text-sm">
-                    Close Guesses & Reveal
+              <div className="border-t border-sage-light/30 pt-4">
+                <div className="flex flex-wrap gap-2 mb-3">
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                    phase === 'active'       ? 'bg-sage-pale text-sage border-sage-light' :
+                    phase === 'leaderboard' ? 'bg-wood-pale text-wood-mid border-wood-light/40' :
+                    'bg-honey-pale text-honey border-honey-light'
+                  }`}>{phase}</span>
+                  <span className="px-3 py-1 bg-honey-pale text-honey border border-honey-light rounded-full text-xs font-semibold">
+                    Question {currentQIndex + 1} of {questions.length}
+                  </span>
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                    timerMode === 'all-guessed' && phase === 'active'
+                      ? guessedCount === totalForMode
+                        ? 'bg-sage-pale text-sage border-sage-light'
+                        : 'bg-honey-pale text-honey border-honey-light'
+                      : 'bg-wood-pale text-wood-mid border-wood-light/40'
+                  }`}>
+                    {guessedCount}/{totalForMode} guessed{timerMode === 'all-guessed' && phase === 'active' ? (guessedCount === totalForMode ? ' ✓' : ' — waiting') : ''}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {phase === 'active' && timerMode === 'manual' && (
+                    <button onClick={endRound}
+                      className="bg-wood-pale hover:bg-wood-light/30 text-wood-mid border border-wood-light/40 px-4 py-2 rounded-xl font-semibold text-sm transition">
+                      ⏹ Close Guessing
+                    </button>
+                  )}
+                  {phase === 'active' && timerMode === 'all-guessed' && (
+                    <button onClick={endRound}
+                      className="bg-wood-pale hover:bg-wood-light/30 text-wood-mid border border-wood-light/40 px-4 py-2 rounded-xl font-semibold text-sm transition">
+                      ⏹ End Round Early (override)
+                    </button>
+                  )}
+                  {(phase === 'leaderboard') && hasMoreQuestions && (
+                    <button onClick={handleNextRound}
+                      className="bg-sage-pale hover:bg-sage-light text-sage border border-sage-light px-4 py-2 rounded-xl font-semibold text-sm transition">
+                      ▶ Next Question
+                    </button>
+                  )}
+                  {allDone && (
+                    <button onClick={endGame}
+                      className="bg-sage-pale hover:bg-sage-light text-sage border border-sage-light px-4 py-2 rounded-xl font-semibold text-sm transition">
+                      <LeaderboardIcon className="w-4 h-4 mr-1 align-text-bottom" />Final Results
+                    </button>
+                  )}
+                  <button onClick={handleReset}
+                    className="bg-red-50 hover:bg-red-100 text-red-400 border border-red-200 px-4 py-2 rounded-xl font-semibold text-sm transition">
+                    🗑 Reset All
                   </button>
-                )}
-                {canStart && hasMoreQuestions && (
-                  <button onClick={handleNextRound}
-                    className="flex-1 bg-sage hover:bg-sage-mid text-white font-semibold py-3 rounded-full transition text-sm">
-                    {phase === 'lobby' ? 'Start Round 1' : `Next Question (${nextIndex + 1}/${questions.length})`}
-                  </button>
-                )}
-                {allDone && (
-                  <button onClick={endGame}
-                    className="flex-1 bg-sage hover:bg-sage-mid text-white font-semibold py-3 rounded-full transition text-sm">
-                    <LeaderboardIcon className="w-5 h-5 mr-1 align-text-bottom" />Final Results
-                  </button>
-                )}
+                </div>
               </div>
             )}
 

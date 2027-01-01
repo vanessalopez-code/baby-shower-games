@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { LeaderboardIcon, LiveDot, PointerIcon, TimerIcon } from '../components/Icons';
+import { BookmarkIcon, LeaderboardIcon, LiveDot, PointerIcon, TimerIcon } from '../components/Icons';
 
 function useParents(showerConfig) {
   return {
@@ -430,7 +430,7 @@ export default function AdminMomOrDad() {
                           onClick={() => saveQToLibrary(q)}
                           className="text-xs text-sage-mid hover:text-sage transition"
                           title="Save to library"
-                        >💾</button>
+                        ><BookmarkIcon className="w-5 h-5" /></button>
                       )}
                       {!done && !isCurrent && (
                         <button onClick={() => deleteQuestion(q.id)}

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { BookmarkIcon, EditIcon, LeaderboardIcon, LiveDot, PointerIcon, TimerIcon } from '../components/Icons';
+import { BookmarkIcon, EditIcon, LeaderboardIcon, LibraryIcon, LiveDot, PointerIcon, TimerIcon } from '../components/Icons';
 
 function useParents(showerConfig) {
   return {
@@ -596,7 +596,9 @@ export default function AdminMomOrDad() {
                       </div>
                     </div>
                     <div className="flex gap-2 items-center flex-shrink-0">
-                      {!qLibrary.some(l => l.text.toLowerCase() === q.text.toLowerCase()) && (
+                      {qLibrary.some(l => l.text.toLowerCase() === q.text.toLowerCase()) ? (
+                        <span className="text-sage-mid flex-shrink-0" title="In library"><LibraryIcon className="w-5 h-5" /></span>
+                      ) : (
                         <button
                           onClick={() => saveQToLibrary(q)}
                           className="text-xs text-sage-mid hover:text-sage transition"

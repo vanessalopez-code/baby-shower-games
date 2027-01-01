@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { BabyFoodIcon, FlagIcon, PartyIcon } from '../components/Icons';
+import { BabyFoodIcon, BookmarkIcon, FlagIcon, LibraryIcon, PartyIcon } from '../components/Icons';
 
 export default function AdminBabyFood() {
   const { gameId } = useParams();
@@ -105,6 +105,19 @@ export default function AdminBabyFood() {
   };
 
   const logout = () => { sessionStorage.removeItem('adminAuthed'); navigate('/'); };
+
+  const saveFoodToLibrary = async (food) => {
+    const secret = sessionStorage.getItem('adminSecret') || '';
+    const res = await fetch(`${API_URL}/admin/baby-food-library`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
+      body: JSON.stringify({ correctFlavor: food.correctFlavor, fakeFlavors: food.fakeFlavors }),
+    });
+    if (res.ok) {
+      const libData = await adminGet('/admin/baby-food-library');
+      setLibrary(libData || []);
+    }
+  };
 
   const addFromLibrary = async (item) => {
     const secret = sessionStorage.getItem('adminSecret') || '';
@@ -414,7 +427,14 @@ export default function AdminBabyFood() {
                     <div className="text-xs text-wood-light mt-0.5">{f.fakeFlavors.join(', ')}</div>
                   </div>
                   {phase === 'lobby' && (
-                    <button onClick={() => deleteFood(f.id)} className="text-xs text-red-300 hover:text-red-500 transition flex-shrink-0">✕</button>
+                    <>
+                      {library.some(l => l.correctFlavor.toLowerCase() === f.correctFlavor.toLowerCase()) ? (
+                        <span className="text-sage-mid flex-shrink-0" title="In library"><LibraryIcon className="w-5 h-5" /></span>
+                      ) : (
+                        <button onClick={() => saveFoodToLibrary(f)} className="text-sage-mid hover:text-sage transition flex-shrink-0" title="Save to library"><BookmarkIcon className="w-5 h-5" /></button>
+                      )}
+                      <button onClick={() => deleteFood(f.id)} className="text-xs text-red-300 hover:text-red-500 transition flex-shrink-0">✕</button>
+                    </>
                   )}
                 </div>
               ))}

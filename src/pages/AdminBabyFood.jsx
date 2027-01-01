@@ -92,10 +92,12 @@ export default function AdminBabyFood() {
 
   const startGame = async () => {
     await api(`/admin/games/${gameId}/start-game`);
+    await load();
   };
 
   const endGame = async () => {
     await api(`/admin/games/${gameId}/end-game`);
+    await load();
   };
 
   const handleReset = async () => {

@@ -190,32 +190,30 @@ export default function AdminBabyFood() {
           </div>
           <div className="p-5 space-y-5">
 
-            {/* Fake flavors count — lobby only */}
-            {phase === 'lobby' && (
-              <div>
-                <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Fake flavors per food</label>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <button type="button"
-                      onClick={() => fakeFlavorsCount > 1 && saveFakeFlavorsCount(fakeFlavorsCount - 1)}
-                      disabled={fakeFlavorsCount <= 1}
-                      className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
-                    >−</button>
-                    <span className="w-6 text-center font-bold text-wood text-lg">{fakeFlavorsCount}</span>
-                    <button type="button"
-                      onClick={() => fakeFlavorsCount < 5 && saveFakeFlavorsCount(fakeFlavorsCount + 1)}
-                      disabled={fakeFlavorsCount >= 5}
-                      className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
-                    >+</button>
-                  </div>
-                  <span className="text-xs text-sage-mid">Players pick from {fakeFlavorsCount + 1} options (1 correct + {fakeFlavorsCount} fake)</span>
+            {/* Fake flavors count — always visible, editable only in lobby */}
+            <div>
+              <label className="block text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Fake flavors per food</label>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <button type="button"
+                    onClick={() => phase === 'lobby' && fakeFlavorsCount > 1 && saveFakeFlavorsCount(fakeFlavorsCount - 1)}
+                    disabled={phase !== 'lobby' || fakeFlavorsCount <= 1}
+                    className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
+                  >−</button>
+                  <span className="w-6 text-center font-bold text-wood text-lg">{fakeFlavorsCount}</span>
+                  <button type="button"
+                    onClick={() => phase === 'lobby' && fakeFlavorsCount < 5 && saveFakeFlavorsCount(fakeFlavorsCount + 1)}
+                    disabled={phase !== 'lobby' || fakeFlavorsCount >= 5}
+                    className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
+                  >+</button>
                 </div>
+                <span className="text-xs text-sage-mid">Players pick from {fakeFlavorsCount + 1} options (1 correct + {fakeFlavorsCount} fake)</span>
               </div>
-            )}
+            </div>
 
-            {/* Active status chips */}
-            {phase !== 'lobby' && (
-              <div className="border-t border-sage-light/30 pt-4">
+            {/* Status chips + controls */}
+            <div className="border-t border-sage-light/30 pt-4">
+              {phase !== 'lobby' && (
                 <div className="flex flex-wrap gap-2 mb-3">
                   <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
                     phase === 'active'   ? 'bg-sage-pale text-sage border-sage-light' :
@@ -232,25 +230,25 @@ export default function AdminBabyFood() {
                     </span>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {phase === 'active' && (
-                    <button onClick={endGame}
-                      className="bg-wood-pale hover:bg-wood-light/30 text-wood-mid border border-wood-light/40 px-4 py-2 rounded-xl font-semibold text-sm transition">
-                      <FlagIcon className="w-4 h-4 mr-1 align-text-bottom" />End Game & Reveal
-                    </button>
-                  )}
-                  {phase === 'revealed' && (
-                    <div className="flex items-center gap-2 text-sm text-sage font-medium">
-                      <PartyIcon className="w-5 h-5" />Game complete! Answers revealed.
-                    </div>
-                  )}
-                  <button onClick={handleReset}
-                    className="bg-red-50 hover:bg-red-100 text-red-400 border border-red-200 px-4 py-2 rounded-xl font-semibold text-sm transition">
-                    🗑 Reset All
+              )}
+              <div className="flex flex-wrap gap-2">
+                {phase === 'active' && (
+                  <button onClick={endGame}
+                    className="bg-wood-pale hover:bg-wood-light/30 text-wood-mid border border-wood-light/40 px-4 py-2 rounded-xl font-semibold text-sm transition">
+                    <FlagIcon className="w-4 h-4 mr-1 align-text-bottom" />End Game & Reveal
                   </button>
-                </div>
+                )}
+                {phase === 'revealed' && (
+                  <div className="flex items-center gap-2 text-sm text-sage font-medium">
+                    <PartyIcon className="w-5 h-5" />Game complete! Answers revealed.
+                  </div>
+                )}
+                <button onClick={handleReset}
+                  className="bg-red-50 hover:bg-red-100 text-red-400 border border-red-200 px-4 py-2 rounded-xl font-semibold text-sm transition">
+                  🗑 Reset All
+                </button>
               </div>
-            )}
+            </div>
 
             {/* Save settings + Start game */}
             {phase === 'lobby' && (
@@ -294,8 +292,7 @@ export default function AdminBabyFood() {
         )}
 
         {/* Baby Food Library */}
-        {phase === 'lobby' && (
-          <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+        <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
             <button
               type="button"
               onClick={() => setLibOpen(o => !o)}
@@ -347,11 +344,9 @@ export default function AdminBabyFood() {
               </div>
             )}
           </div>
-        )}
 
         {/* Add food form */}
-        {phase === 'lobby' && (
-          <form onSubmit={addFood} className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+        <form onSubmit={addFood} className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
             <div className="bg-sage px-5 py-3">
               <h2 className="text-white font-semibold text-base">Add Baby Food <span className="font-normal text-white/70 text-sm">#{foods.length + 1}</span></h2>
             </div>
@@ -397,7 +392,6 @@ export default function AdminBabyFood() {
             </button>
             </div>
           </form>
-        )}
 
         {/* Food list */}
         {foods.length > 0 && (

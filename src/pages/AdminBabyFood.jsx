@@ -21,8 +21,7 @@ export default function AdminBabyFood() {
   const [library, setLibrary] = useState([]);
   const [libOpen, setLibOpen] = useState(false);
   const [libSearch, setLibSearch] = useState('');
-  const [savingToLib, setSavingToLib] = useState(false);
-  const [libSaved, setLibSaved] = useState(false);
+  const [saveToLib, setSaveToLib] = useState(false);
 
   if (sessionStorage.getItem('adminAuthed') !== 'yes') return <Navigate to="/admin" replace />;
 
@@ -68,8 +67,17 @@ export default function AdminBabyFood() {
     setAdding(true);
     const result = await api(`/admin/games/${gameId}/baby-foods`, { correctFlavor: correct.trim(), fakeFlavors: fakes });
     if (result.ok) {
+      if (saveToLib) {
+        const secret = sessionStorage.getItem('adminSecret') || '';
+        await fetch(`${API_URL}/admin/baby-food-library`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
+          body: JSON.stringify({ correctFlavor: correct.trim(), fakeFlavors: fakes }),
+        });
+      }
       setCorrect('');
-      setFakes(['', '', '', '', '']);
+      setFakes(Array(fakeFlavorsCount).fill(''));
+      setSaveToLib(false);
       await load();
     } else {
       setError(result.error || 'Failed to add food');
@@ -97,24 +105,6 @@ export default function AdminBabyFood() {
   };
 
   const logout = () => { sessionStorage.removeItem('adminAuthed'); navigate('/'); };
-
-  const saveToLibrary = async () => {
-    if (!correct.trim() || fakes.some(f => !f.trim())) return;
-    setSavingToLib(true);
-    const secret = sessionStorage.getItem('adminSecret') || '';
-    const res = await fetch(`${API_URL}/admin/baby-food-library`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
-      body: JSON.stringify({ correctFlavor: correct.trim(), fakeFlavors: fakes }),
-    });
-    setSavingToLib(false);
-    if (res.ok || res.status === 409) {
-      setLibSaved(true);
-      setTimeout(() => setLibSaved(false), 2000);
-      const libData = await adminGet('/admin/baby-food-library');
-      setLibrary(libData || []);
-    }
-  };
 
   const addFromLibrary = async (item) => {
     const secret = sessionStorage.getItem('adminSecret') || '';
@@ -416,6 +406,11 @@ export default function AdminBabyFood() {
               </div>
             </div>
 
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={saveToLib} onChange={e => setSaveToLib(e.target.checked)}
+                className="w-4 h-4 accent-sage rounded" />
+              <span className="text-sm text-wood-mid">Save to food library</span>
+            </label>
             <button
               type="submit"
               disabled={adding}
@@ -423,15 +418,6 @@ export default function AdminBabyFood() {
             >
               Add Food
             </button>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={saveToLibrary}
-                disabled={savingToLib || !correct.trim() || fakes.some(f => !f.trim())}
-                className="flex-1 bg-honey-pale hover:bg-honey-light/40 text-honey border border-honey-light font-semibold py-2 rounded-full text-sm disabled:opacity-40 transition"
-              >Save to Library</button>
-              {libSaved && <span className="text-sm text-sage font-medium">✓ Saved</span>}
-            </div>
             </div>
           </form>
         )}

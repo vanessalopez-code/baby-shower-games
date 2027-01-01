@@ -29,6 +29,7 @@ export default function AdminPriceIsRight() {
   const [editLibForm, setEditLibForm] = useState({ name: '', price: '', imageUrl: '' });
   const [starting, setStarting] = useState(false);
   const [startedBanner, setStartedBanner] = useState(false);
+  const [saveToLib, setSaveToLib] = useState(false);
 
   if (sessionStorage.getItem('adminAuthed') !== 'yes') {
     return <Navigate to="/admin" replace />;
@@ -104,9 +105,14 @@ export default function AdminPriceIsRight() {
       price: parseFloat(form.price),
       imageUrl: form.imageUrl || null,
     });
+    if (saveToLib) {
+      await api('/admin/library', { name: form.name, price: parseFloat(form.price), imageUrl: form.imageUrl || null });
+      fetchLibrary();
+    }
     setForm({ name: '', price: '', imageUrl: '' });
     setImagePreview('');
-    setMsg('Item added!');
+    setSaveToLib(false);
+    setMsg(saveToLib ? 'Item added + saved to library!' : 'Item added!');
     fetchItems();
     setTimeout(() => setMsg(''), 2000);
   };
@@ -581,7 +587,12 @@ export default function AdminPriceIsRight() {
                   <input type="file" accept="image/*" onChange={handleImageFile} className="hidden" />
                 </label>
               </div>
-              {msg && <p className={`text-sm ${msg === 'Item added!' ? 'text-sage' : 'text-red-400'}`}>{msg}</p>}
+              {msg && <p className={`text-sm ${msg.includes('added') ? 'text-sage' : 'text-red-400'}`}>{msg}</p>}
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={saveToLib} onChange={e => setSaveToLib(e.target.checked)}
+                  className="w-4 h-4 accent-sage rounded" />
+                <span className="text-sm text-wood-mid">Save to item library</span>
+              </label>
               <button
                 type="submit"
                 disabled={uploading}

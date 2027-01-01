@@ -124,6 +124,7 @@ function loadState() {
     if (Array.isArray(data.questionLibrary)) questionLibrary = data.questionLibrary;
     if (Array.isArray(data.games)) {
       data.games.forEach(([id, g]) => {
+        if (g.name === 'Mommy or Daddy?') g.name = 'Guess Which Parent';
         games.set(id, {
           ...g,
           gameState: {

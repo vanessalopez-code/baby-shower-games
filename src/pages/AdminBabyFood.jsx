@@ -18,6 +18,11 @@ export default function AdminBabyFood() {
   const [settingsSaved, setSettingsSaved] = useState(false);
   const [dragIndex, setDragIndex] = useState(null);
   const [dragOverIndex, setDragOverIndex] = useState(null);
+  const [library, setLibrary] = useState([]);
+  const [libOpen, setLibOpen] = useState(false);
+  const [libSearch, setLibSearch] = useState('');
+  const [savingToLib, setSavingToLib] = useState(false);
+  const [libSaved, setLibSaved] = useState(false);
 
   if (sessionStorage.getItem('adminAuthed') !== 'yes') return <Navigate to="/admin" replace />;
 
@@ -25,10 +30,11 @@ export default function AdminBabyFood() {
   const phase = gameState?.phase || gameInfo?.phase || 'lobby';
 
   const load = async () => {
-    const [foodsData, gamesData, settingsData] = await Promise.all([
+    const [foodsData, gamesData, settingsData, libData] = await Promise.all([
       adminGet(`/admin/games/${gameId}/baby-foods`),
       adminGet('/admin/games'),
       adminGet(`/admin/games/${gameId}/settings`),
+      adminGet('/admin/baby-food-library'),
     ]);
     setFoods(foodsData || []);
     const g = (gamesData || []).find(g => g.id === gameId);
@@ -36,6 +42,7 @@ export default function AdminBabyFood() {
     const count = settingsData?.fakeFlavorsCount ?? 5;
     setFakeFlavorsCount(count);
     setFakes(Array(count).fill(''));
+    setLibrary(libData || []);
   };
 
   const saveFakeFlavorsCount = async (count) => {
@@ -90,6 +97,43 @@ export default function AdminBabyFood() {
   };
 
   const logout = () => { sessionStorage.removeItem('adminAuthed'); navigate('/'); };
+
+  const saveToLibrary = async () => {
+    if (!correct.trim() || fakes.some(f => !f.trim())) return;
+    setSavingToLib(true);
+    const secret = sessionStorage.getItem('adminSecret') || '';
+    const res = await fetch(`${API_URL}/admin/baby-food-library`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
+      body: JSON.stringify({ correctFlavor: correct.trim(), fakeFlavors: fakes }),
+    });
+    setSavingToLib(false);
+    if (res.ok || res.status === 409) {
+      setLibSaved(true);
+      setTimeout(() => setLibSaved(false), 2000);
+      const libData = await adminGet('/admin/baby-food-library');
+      setLibrary(libData || []);
+    }
+  };
+
+  const addFromLibrary = async (item) => {
+    const secret = sessionStorage.getItem('adminSecret') || '';
+    await fetch(`${API_URL}/admin/games/${gameId}/baby-foods/from-library`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
+      body: JSON.stringify({ foodIds: [item.id] }),
+    });
+    await load();
+  };
+
+  const deleteFromLibrary = async (id) => {
+    const secret = sessionStorage.getItem('adminSecret') || '';
+    await fetch(`${API_URL}/admin/baby-food-library/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-secret': secret },
+    });
+    setLibrary(prev => prev.filter(f => f.id !== id));
+  };
 
   const handleDragStart = (e, index) => {
     setDragIndex(index);
@@ -282,33 +326,59 @@ export default function AdminBabyFood() {
           </div>
         )}
 
-        {/* Settings */}
+        {/* Baby Food Library */}
         {phase === 'lobby' && (
           <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
-            <div className="bg-sage px-5 py-3">
-              <h2 className="text-white font-semibold text-base">Game Settings</h2>
-            </div>
-            <div className="p-4 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setLibOpen(o => !o)}
+              className="w-full bg-sage px-5 py-3 flex items-center justify-between"
+            >
+              <h2 className="text-white font-semibold text-base">Food Library <span className="font-normal text-white/70 text-sm">({library.length})</span></h2>
+              <span className="text-white/70 text-sm">{libOpen ? '▲' : '▼'}</span>
+            </button>
+            {libOpen && (
               <div>
-                <div className="text-sm font-medium text-wood">Fake flavors per food</div>
-                <div className="text-xs text-sage-mid">Players pick from {fakeFlavorsCount + 1} options (1 correct + {fakeFlavorsCount} fake)</div>
+                <div className="px-4 pt-3 pb-2">
+                  <input
+                    value={libSearch}
+                    onChange={e => setLibSearch(e.target.value)}
+                    placeholder="Search library…"
+                    className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
+                  />
+                </div>
+                {library.length === 0 ? (
+                  <p className="px-4 pb-4 text-sm text-sage-mid">No foods in library yet. Fill out the form below and save to library.</p>
+                ) : (
+                  <div className="divide-y divide-sage-light/20">
+                    {library
+                      .filter(f => !libSearch || f.correctFlavor.toLowerCase().includes(libSearch.toLowerCase()))
+                      .map(f => {
+                        const alreadyInGame = foods.some(gf => gf.correctFlavor.toLowerCase() === f.correctFlavor.toLowerCase());
+                        return (
+                          <div key={f.id} className="flex items-start gap-3 px-4 py-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-semibold text-sage">✓ {f.correctFlavor}</div>
+                              <div className="text-xs text-wood-light mt-0.5 truncate">{f.fakeFlavors.join(', ')}</div>
+                            </div>
+                            <div className="flex gap-2 flex-shrink-0">
+                              <button
+                                onClick={() => addFromLibrary(f)}
+                                disabled={alreadyInGame}
+                                className="text-xs bg-sage-pale hover:bg-sage-light/40 text-sage border border-sage-light px-2.5 py-1 rounded-full disabled:opacity-40 transition"
+                              >{alreadyInGame ? 'Added' : '+ Add'}</button>
+                              <button
+                                onClick={() => deleteFromLibrary(f.id)}
+                                className="text-xs text-red-300 hover:text-red-500 transition"
+                              >✕</button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => fakeFlavorsCount > 1 && saveFakeFlavorsCount(fakeFlavorsCount - 1)}
-                  disabled={fakeFlavorsCount <= 1}
-                  className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
-                >−</button>
-                <span className="w-6 text-center font-bold text-wood text-lg">{fakeFlavorsCount}</span>
-                <button
-                  type="button"
-                  onClick={() => fakeFlavorsCount < 5 && saveFakeFlavorsCount(fakeFlavorsCount + 1)}
-                  disabled={fakeFlavorsCount >= 5}
-                  className="w-8 h-8 rounded-full bg-sage-pale text-wood font-bold text-lg flex items-center justify-center disabled:opacity-30 hover:bg-sage-light transition"
-                >+</button>
-              </div>
-            </div>
+            )}
           </div>
         )}
 
@@ -353,6 +423,15 @@ export default function AdminBabyFood() {
             >
               Add Food
             </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={saveToLibrary}
+                disabled={savingToLib || !correct.trim() || fakes.some(f => !f.trim())}
+                className="flex-1 bg-honey-pale hover:bg-honey-light/40 text-honey border border-honey-light font-semibold py-2 rounded-full text-sm disabled:opacity-40 transition"
+              >Save to Library</button>
+              {libSaved && <span className="text-sm text-sage font-medium">✓ Saved</span>}
+            </div>
             </div>
           </form>
         )}

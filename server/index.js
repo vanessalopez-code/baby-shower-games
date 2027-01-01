@@ -25,6 +25,7 @@ function requireAdmin(req, res, next) {
 app.use('/admin/games', requireAdmin);
 app.use('/admin/library', requireAdmin);
 app.use('/admin/question-library', requireAdmin);
+app.use('/admin/baby-food-library', requireAdmin);
 app.use('/admin/shower-config', requireAdmin);
 app.use('/admin/players', requireAdmin);
 
@@ -81,6 +82,7 @@ app.delete('/admin/players/:name', (req, res) => {
 
 let itemLibrary = []; // [{ id, name, price, imageUrl, savedAt }]
 let questionLibrary = []; // [{ id, text, answer, savedAt }]
+let babyFoodLibrary = []; // [{ id, correctFlavor, fakeFlavors, savedAt }]
 
 // --- Multi-game state ---
 
@@ -98,6 +100,7 @@ function saveState() {
       showerConfig,
       itemLibrary,
       questionLibrary,
+      babyFoodLibrary,
       games: [...games.entries()].map(([id, g]) => [id, {
         id: g.id,
         name: g.name,
@@ -124,6 +127,7 @@ function loadState() {
     if (data.showerConfig) Object.assign(showerConfig, data.showerConfig);
     if (Array.isArray(data.itemLibrary)) itemLibrary = data.itemLibrary;
     if (Array.isArray(data.questionLibrary)) questionLibrary = data.questionLibrary;
+    if (Array.isArray(data.babyFoodLibrary)) babyFoodLibrary = data.babyFoodLibrary;
     if (Array.isArray(data.games)) {
       data.games.forEach(([id, g]) => {
         if (g.name === 'Mommy or Daddy?') g.name = 'Guess Which Parent';
@@ -795,6 +799,68 @@ app.post('/admin/games/:gameId/questions/from-library', (req, res) => {
     game.questions.push(question);
     added.push(question);
   }
+  saveState();
+  res.json({ ok: true, added });
+});
+
+// --- Baby Food Library ---
+
+app.get('/admin/baby-food-library', (req, res) => {
+  res.json(babyFoodLibrary);
+});
+
+app.post('/admin/baby-food-library', (req, res) => {
+  const { correctFlavor, fakeFlavors } = req.body;
+  if (!correctFlavor?.trim() || !Array.isArray(fakeFlavors) || fakeFlavors.length === 0) {
+    return res.status(400).json({ error: 'correctFlavor and fakeFlavors required' });
+  }
+  const exists = babyFoodLibrary.some(f => f.correctFlavor.toLowerCase() === correctFlavor.toLowerCase());
+  if (exists) return res.status(409).json({ error: 'Food already in library' });
+  const item = { id: Date.now().toString(), correctFlavor: correctFlavor.trim(), fakeFlavors: fakeFlavors.map(f => f.trim()), savedAt: Date.now() };
+  babyFoodLibrary.push(item);
+  saveState();
+  res.json({ ok: true, item });
+});
+
+app.put('/admin/baby-food-library/:id', (req, res) => {
+  const { correctFlavor, fakeFlavors } = req.body;
+  if (!correctFlavor?.trim() || !Array.isArray(fakeFlavors) || fakeFlavors.length === 0) {
+    return res.status(400).json({ error: 'correctFlavor and fakeFlavors required' });
+  }
+  const item = babyFoodLibrary.find(f => f.id === req.params.id);
+  if (!item) return res.status(404).json({ error: 'Not found' });
+  item.correctFlavor = correctFlavor.trim();
+  item.fakeFlavors = fakeFlavors.map(f => f.trim());
+  saveState();
+  res.json({ ok: true });
+});
+
+app.delete('/admin/baby-food-library/:id', (req, res) => {
+  babyFoodLibrary = babyFoodLibrary.filter(f => f.id !== req.params.id);
+  saveState();
+  res.json({ ok: true });
+});
+
+app.post('/admin/games/:gameId/baby-foods/from-library', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  const { foodIds } = req.body;
+  if (!Array.isArray(foodIds) || foodIds.length === 0) return res.status(400).json({ error: 'foodIds array required' });
+  const fakeFlavorsCount = game.gameSettings?.fakeFlavorsCount ?? 5;
+  const added = [];
+  for (const fId of foodIds) {
+    const libF = babyFoodLibrary.find(f => f.id === fId);
+    if (!libF) continue;
+    const number = game.babyFoods.length + 1;
+    const food = {
+      id: Date.now().toString() + Math.random().toString(36).slice(2),
+      number,
+      correctFlavor: libF.correctFlavor,
+      fakeFlavors: libF.fakeFlavors.slice(0, fakeFlavorsCount),
+    };
+    game.babyFoods.push(food);
+    added.push(food);
+  }
+  game.babyFoods.forEach((f, i) => { f.number = i + 1; });
   saveState();
   res.json({ ok: true, added });
 });

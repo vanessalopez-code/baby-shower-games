@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import { BookmarkIcon, LeaderboardIcon, LiveDot, PointerIcon, TimerIcon } from '../components/Icons';
+import { BookmarkIcon, EditIcon, LeaderboardIcon, LiveDot, PointerIcon, TimerIcon } from '../components/Icons';
 
 function useParents(showerConfig) {
   return {
@@ -37,6 +37,12 @@ export default function AdminMomOrDad() {
   const [libSearch, setLibSearch] = useState('');
   const [selectedQIds, setSelectedQIds] = useState(new Set());
   const [libMsg, setLibMsg] = useState('');
+  const [editingLibId, setEditingLibId] = useState(null);
+  const [editLibForm, setEditLibForm] = useState({ text: '', answer: 'mom' });
+
+  // Drag-to-reorder
+  const [dragIndex, setDragIndex] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
 
   // Add question form
   const [newText, setNewText] = useState('');
@@ -142,6 +148,24 @@ export default function AdminMomOrDad() {
     }
   };
 
+  const handleEditLibItem = (q) => {
+    setEditingLibId(q.id);
+    setEditLibForm({ text: q.text, answer: q.answer });
+  };
+
+  const handleSaveLibEdit = async (id) => {
+    const secret = sessionStorage.getItem('adminSecret') || '';
+    const res = await fetch(`${API_URL}/admin/question-library/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
+      body: JSON.stringify({ text: editLibForm.text, answer: editLibForm.answer }),
+    });
+    if (res.ok) {
+      setEditingLibId(null);
+      setQLibrary(l => l.map(q => q.id === id ? { ...q, ...editLibForm } : q));
+    }
+  };
+
   const addQuestion = async e => {
     e.preventDefault();
     if (!newText.trim()) return;
@@ -172,6 +196,32 @@ export default function AdminMomOrDad() {
     !libSearch || q.text.toLowerCase().includes(libSearch.toLowerCase())
   );
 
+  const handleDragStart = (e, index) => {
+    setDragIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+  const handleDragOver = (e, index) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDragOverIndex(index);
+  };
+  const handleDrop = async (e, dropIndex) => {
+    e.preventDefault();
+    if (dragIndex === null || dragIndex === dropIndex) { setDragIndex(null); setDragOverIndex(null); return; }
+    const reordered = [...questions];
+    const [moved] = reordered.splice(dragIndex, 1);
+    reordered.splice(dropIndex, 0, moved);
+    setQuestions(reordered);
+    setDragIndex(null); setDragOverIndex(null);
+    const secret = sessionStorage.getItem('adminSecret') || '';
+    await fetch(`${API_URL}/admin/games/${gameId}/reorder-questions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
+      body: JSON.stringify({ ids: reordered.map(q => q.id) }),
+    });
+  };
+  const handleDragEnd = () => { setDragIndex(null); setDragOverIndex(null); };
+
   return (
     <div className="min-h-screen pb-10">
 
@@ -179,6 +229,9 @@ export default function AdminMomOrDad() {
 
         {/* ── SETTINGS + GAME CONTROLS ── */}
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+          <div className="bg-sage px-5 py-3 flex items-center justify-between">
+            <h2 className="text-white font-semibold text-base">Game Settings</h2>
+          </div>
           <div className="px-5 pt-5 pb-4 space-y-5">
 
             {/* Header row */}
@@ -315,9 +368,9 @@ export default function AdminMomOrDad() {
 
         {/* ── PLAYERS ── */}
         {participants.length > 0 && (
-          <div className="bg-white rounded-2xl shadow border border-sage-light/30 p-4">
-            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Players ({participants.length})</div>
-            <div className="space-y-2">
+          <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+            <div className="bg-sage px-5 py-3"><h2 className="text-white font-semibold text-base">Players ({participants.length})</h2></div>
+            <div className="p-4 space-y-2">
               {[...participants].sort((a, b) => b.totalScore - a.totalScore).map((p, i) => (
                 <div key={p.name} className="flex items-center gap-3 text-sm">
                   <span className="text-wood-light w-4">{i + 1}</span>
@@ -338,13 +391,12 @@ export default function AdminMomOrDad() {
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
           <button
             onClick={() => setShowLibrary(v => !v)}
-            className="w-full px-5 py-4 flex items-center justify-between hover:bg-sage-pale/30 transition"
+            className="w-full flex items-center justify-between bg-sage px-5 py-3 hover:bg-sage-mid transition"
           >
-            <div>
-              <div className="font-semibold text-wood text-sm text-left">Question Library</div>
-              <div className="text-xs text-sage-mid">{qLibrary.length} saved question{qLibrary.length !== 1 ? 's' : ''}</div>
-            </div>
-            <span className={`text-sage transition-transform ${showLibrary ? 'rotate-180' : ''}`}>▼</span>
+            <h2 className="text-white font-semibold text-base text-left">
+              Question Library <span className="font-normal text-white/70 text-sm">({qLibrary.length})</span>
+            </h2>
+            <span className={`text-white/80 transition-transform text-sm ${showLibrary ? 'rotate-180' : ''}`}>▼</span>
           </button>
 
           {showLibrary && (
@@ -363,29 +415,69 @@ export default function AdminMomOrDad() {
                   {filteredLib.map(q => {
                     const sel = selectedQIds.has(q.id);
                     const alreadyInGame = questions.some(gq => gq.text.toLowerCase() === q.text.toLowerCase());
+                    const isEditing = editingLibId === q.id;
                     return (
-                      <div key={q.id}
-                        className={`rounded-xl border p-3 flex items-center gap-3 transition cursor-pointer ${
-                          sel ? 'border-sage bg-sage-pale' : alreadyInGame ? 'border-sage-light/30 bg-canvas opacity-50' : 'border-sage-light/30 hover:border-sage-mid'
-                        }`}
-                        onClick={() => !alreadyInGame && toggleSelectQ(q.id)}
-                      >
-                        <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 ${sel ? 'bg-sage border-sage' : 'border-sage-light'}`}>
-                          {sel && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm text-wood font-medium truncate">{q.text}</div>
-                          <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold inline-block mt-0.5"
-                            style={{ background: q.answer === 'mom' ? c1 : c2, color: textColor(q.answer === 'mom' ? c1 : c2) }}>
-                            {q.answer === 'mom' ? p1 : p2}
-                          </span>
-                        </div>
-                        {alreadyInGame && <span className="text-xs text-sage-mid flex-shrink-0">In game</span>}
-                        <button
-                          onClick={e => { e.stopPropagation(); deleteFromLibrary(q.id); }}
-                          className="text-wood-light hover:text-red-400 transition text-sm flex-shrink-0"
-                          title="Remove from library"
-                        >✕</button>
+                      <div key={q.id} className="rounded-xl border border-sage-light/20 overflow-hidden">
+                        {isEditing ? (
+                          <div className="p-3 space-y-2 bg-sage-pale">
+                            <input
+                              value={editLibForm.text}
+                              onChange={e => setEditLibForm(f => ({ ...f, text: e.target.value }))}
+                              placeholder="Question text"
+                              className="w-full bg-white border border-sage-light rounded-lg px-3 py-1.5 text-wood text-sm focus:outline-none focus:ring-2 focus:ring-sage-light"
+                            />
+                            <div className="flex gap-2">
+                              <button type="button" onClick={() => setEditLibForm(f => ({ ...f, answer: 'mom' }))}
+                                className="flex-1 py-1.5 rounded-lg font-semibold text-sm border-2 transition"
+                                style={editLibForm.answer === 'mom' ? { background: c1, borderColor: c1, color: textColor(c1) } : {}}>
+                                {p1}
+                              </button>
+                              <button type="button" onClick={() => setEditLibForm(f => ({ ...f, answer: 'dad' }))}
+                                className="flex-1 py-1.5 rounded-lg font-semibold text-sm border-2 transition"
+                                style={editLibForm.answer === 'dad' ? { background: c2, borderColor: c2, color: textColor(c2) } : {}}>
+                                {p2}
+                              </button>
+                            </div>
+                            <div className="flex gap-2">
+                              <button onClick={() => handleSaveLibEdit(q.id)} className="flex-1 bg-sage text-white text-sm font-semibold py-1.5 rounded-lg transition hover:bg-sage-mid">Save</button>
+                              <button onClick={() => setEditingLibId(null)} className="flex-1 bg-white text-sage-mid text-sm font-semibold py-1.5 rounded-lg border border-sage-light transition hover:bg-canvas">Cancel</button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div
+                            className={`flex items-center gap-3 p-2.5 transition cursor-pointer ${
+                              alreadyInGame ? 'opacity-40 cursor-not-allowed' :
+                              sel ? 'bg-sage-pale' : 'hover:bg-canvas'
+                            }`}
+                            onClick={() => !alreadyInGame && toggleSelectQ(q.id)}
+                          >
+                            <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition ${
+                              alreadyInGame ? 'border-sage-light/30' :
+                              sel ? 'bg-sage border-sage' : 'border-sage-light'
+                            }`}>
+                              {sel && !alreadyInGame && <span className="text-white text-xs font-bold">✓</span>}
+                              {alreadyInGame && <span className="text-sage-mid text-xs">✓</span>}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm text-wood font-medium">{q.text}</div>
+                              <span className="text-xs px-1.5 py-0.5 rounded-full font-semibold inline-block mt-0.5"
+                                style={{ background: q.answer === 'mom' ? c1 : c2, color: textColor(q.answer === 'mom' ? c1 : c2) }}>
+                                {q.answer === 'mom' ? p1 : p2}
+                              </span>
+                            </div>
+                            {alreadyInGame && <span className="text-xs text-sage-mid flex-shrink-0">In game</span>}
+                            <button
+                              onClick={e => { e.stopPropagation(); handleEditLibItem(q); }}
+                              className="text-sage-mid hover:text-sage transition flex-shrink-0"
+                              title="Edit"
+                            ><EditIcon className="w-5 h-5" /></button>
+                            <button
+                              onClick={e => { e.stopPropagation(); deleteFromLibrary(q.id); }}
+                              className="text-red-200 hover:text-red-400 transition text-sm flex-shrink-0 ml-1"
+                              title="Remove from library"
+                            >✕</button>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -407,16 +499,32 @@ export default function AdminMomOrDad() {
         {/* ── QUESTIONS IN GAME ── */}
         {questions.length > 0 && (
           <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
-            <div className="px-5 py-3 border-b border-sage-light/20">
-              <div className="font-semibold text-wood text-sm">Questions in Game ({questions.length})</div>
+            <div className="bg-sage px-5 py-3 flex items-center justify-between">
+              <h2 className="text-white font-semibold text-base">Questions in Game <span className="font-normal text-white/70 text-sm">({questions.length})</span></h2>
+              <span className="text-white/60 text-xs">drag to reorder</span>
             </div>
             <div className="divide-y divide-sage-light/20">
               {questions.map((q, idx) => {
                 const done = questionResults.some(r => r.questionId === q.id);
                 const isCurrent = currentQ?.id === q.id;
+                const draggable = !done && !isCurrent;
                 return (
-                  <div key={q.id} className={`px-5 py-3.5 flex items-start gap-3 ${done ? 'opacity-50' : ''}`}>
-                    <div className="text-xs text-sage-mid font-semibold w-5 mt-0.5 flex-shrink-0">{idx + 1}</div>
+                  <div
+                    key={q.id}
+                    draggable={draggable}
+                    onDragStart={draggable ? e => handleDragStart(e, idx) : undefined}
+                    onDragOver={e => handleDragOver(e, idx)}
+                    onDrop={e => handleDrop(e, idx)}
+                    onDragEnd={handleDragEnd}
+                    className={`px-5 py-3.5 flex items-start gap-3 transition ${
+                      isCurrent ? 'bg-sage-pale' :
+                      dragOverIndex === idx && dragIndex !== idx ? 'bg-honey-pale' :
+                      dragIndex === idx ? 'opacity-40' :
+                      done ? 'opacity-50' : ''
+                    }`}
+                  >
+                    <div className={`text-lg select-none leading-none mt-0.5 flex-shrink-0 ${draggable ? 'cursor-grab active:cursor-grabbing text-sage-light' : 'text-canvas'}`}>⠿</div>
+                    <div className="text-xs text-sage-mid font-semibold w-4 mt-0.5 flex-shrink-0">{idx + 1}</div>
                     <div className="flex-1 min-w-0">
                       <div className={`font-medium text-sm ${isCurrent ? 'text-sage' : 'text-wood'}`}>{q.text}</div>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -436,7 +544,7 @@ export default function AdminMomOrDad() {
                           title="Save to library"
                         ><BookmarkIcon className="w-5 h-5" /></button>
                       )}
-                      {!done && !isCurrent && (
+                      {draggable && (
                         <button onClick={() => deleteQuestion(q.id)}
                           className="text-wood-light hover:text-red-400 transition text-sm"
                           title="Delete">✕</button>
@@ -450,8 +558,11 @@ export default function AdminMomOrDad() {
         )}
 
         {/* ── ADD QUESTION FORM ── */}
-        <form onSubmit={addQuestion} className="bg-white rounded-2xl shadow border border-sage-light/30 p-5 space-y-4">
-          <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide">Add Question #{questions.length + 1}</div>
+        <form onSubmit={addQuestion} className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+          <div className="bg-sage px-5 py-3">
+            <h2 className="text-white font-semibold text-base">Add Question <span className="font-normal text-white/70 text-sm">#{questions.length + 1}</span></h2>
+          </div>
+          <div className="p-5 space-y-4">
 
           {addMsg && <div className={`text-xs ${addMsg.includes('Failed') ? 'text-red-500' : 'text-sage'}`}>{addMsg}</div>}
 
@@ -491,6 +602,7 @@ export default function AdminMomOrDad() {
             className="w-full bg-sage hover:bg-sage-mid disabled:opacity-40 text-white font-semibold py-3 rounded-full transition text-sm">
             {addingQ ? 'Adding…' : 'Add Question'}
           </button>
+          </div>
         </form>
 
       </div>

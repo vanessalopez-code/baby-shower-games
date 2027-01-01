@@ -422,16 +422,12 @@ export default function AdminPriceIsRight() {
         <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
           <button
             onClick={() => { setShowLibrary(v => !v); setLibrarySearch(''); setSelectedLibIds(new Set()); }}
-            className="w-full px-5 py-4 flex items-center justify-between hover:bg-sage-pale transition"
+            className="w-full bg-sage px-5 py-3 flex items-center justify-between hover:bg-sage-mid transition"
           >
-            <div className="flex items-center gap-3">
-              <LibraryIcon className="w-7 h-7" />
-              <div className="text-left">
-                <div className="font-semibold text-wood text-sm">Browse Item Library</div>
-                <div className="text-xs text-sage-mid">{library.length} saved item{library.length !== 1 ? 's' : ''}</div>
-              </div>
-            </div>
-            <span className="text-sage-mid text-sm">{showLibrary ? '▲' : '▼'}</span>
+            <h2 className="text-white font-semibold text-base text-left">
+              Item Library <span className="font-normal text-white/70 text-sm">({library.length})</span>
+            </h2>
+            <span className={`text-white/80 text-sm transition-transform ${showLibrary ? 'rotate-180' : ''}`}>▼</span>
           </button>
 
           {showLibrary && (
@@ -600,9 +596,9 @@ export default function AdminPriceIsRight() {
         {/* ── ITEMS LIST ── */}
         {items.length > 0 && (
           <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
-            <div className="px-5 py-3 border-b border-sage-light/20 flex items-center justify-between">
-              <h2 className="text-xs font-semibold text-wood-mid uppercase tracking-wide">Item Order ({items.length})</h2>
-              <span className="text-xs text-sage-mid">Drag to reorder</span>
+            <div className="bg-sage px-5 py-3 flex items-center justify-between">
+              <h2 className="text-white font-semibold text-base">Items in Game <span className="font-normal text-white/70 text-sm">({items.length})</span></h2>
+              <span className="text-white/60 text-xs">drag to reorder</span>
             </div>
             <div className="divide-y divide-sage-light/20">
               {items.map((item, i) => {

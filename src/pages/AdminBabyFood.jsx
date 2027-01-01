@@ -5,7 +5,7 @@ import { BabyFoodIcon, FlagIcon, PartyIcon } from '../components/Icons';
 
 export default function AdminBabyFood() {
   const { gameId } = useParams();
-  const { api, adminGet, state } = useGame();
+  const { api, adminGet, API_URL, state } = useGame();
   const navigate = useNavigate();
 
   const [foods, setFoods] = useState([]);
@@ -15,6 +15,8 @@ export default function AdminBabyFood() {
   const [fakes, setFakes] = useState(['', '', '', '', '']);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
+  const [dragIndex, setDragIndex] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
 
   if (sessionStorage.getItem('adminAuthed') !== 'yes') return <Navigate to="/admin" replace />;
 
@@ -80,6 +82,32 @@ export default function AdminBabyFood() {
     await api(`/admin/games/${gameId}/end-game`);
   };
 
+  const handleDragStart = (e, index) => {
+    setDragIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+  const handleDragOver = (e, index) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDragOverIndex(index);
+  };
+  const handleDrop = async (e, dropIndex) => {
+    e.preventDefault();
+    if (dragIndex === null || dragIndex === dropIndex) { setDragIndex(null); setDragOverIndex(null); return; }
+    const reordered = [...foods];
+    const [moved] = reordered.splice(dragIndex, 1);
+    reordered.splice(dropIndex, 0, moved);
+    setFoods(reordered);
+    setDragIndex(null); setDragOverIndex(null);
+    const secret = sessionStorage.getItem('adminSecret') || '';
+    await fetch(`${API_URL}/admin/games/${gameId}/reorder-foods`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-secret': secret },
+      body: JSON.stringify({ ids: reordered.map(f => f.id) }),
+    });
+  };
+  const handleDragEnd = () => { setDragIndex(null); setDragOverIndex(null); };
+
   const players = gameState?.participants || [];
   const submittedCount = players.filter(p => p.submitted).length;
 
@@ -131,9 +159,11 @@ export default function AdminBabyFood() {
 
         {/* Players */}
         {players.length > 0 && (
-          <div className="bg-white rounded-2xl shadow p-4 border border-sage-light/30">
-            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Players ({players.length})</div>
-            <div className="space-y-1">
+          <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+            <div className="bg-sage px-5 py-3">
+              <h2 className="text-white font-semibold text-base">Players <span className="font-normal text-white/70 text-sm">({players.length})</span></h2>
+            </div>
+            <div className="p-4 space-y-1">
               {players.sort((a, b) => b.totalScore - a.totalScore).map((p, i) => (
                 <div key={p.name} className="flex items-center gap-2 text-sm">
                   <span className="text-wood-light w-4">{i + 1}</span>
@@ -148,12 +178,27 @@ export default function AdminBabyFood() {
 
         {/* Food list */}
         {foods.length > 0 && (
-          <div className="bg-white rounded-2xl shadow p-4 border border-sage-light/30">
-            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Baby Foods ({foods.length})</div>
-            <div className="space-y-3">
-              {foods.map(f => (
-                <div key={f.id} className="flex gap-3 items-start">
-                  <div className="w-8 h-8 rounded-full bg-sage-pale flex items-center justify-center text-sm font-bold text-sage flex-shrink-0">#{f.number}</div>
+          <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+            <div className="bg-sage px-5 py-3 flex items-center justify-between">
+              <h2 className="text-white font-semibold text-base">Baby Foods <span className="font-normal text-white/70 text-sm">({foods.length})</span></h2>
+              {phase === 'lobby' && <span className="text-white/60 text-xs">drag to reorder</span>}
+            </div>
+            <div className="divide-y divide-sage-light/20">
+              {foods.map((f, idx) => (
+                <div
+                  key={f.id}
+                  draggable={phase === 'lobby'}
+                  onDragStart={phase === 'lobby' ? e => handleDragStart(e, idx) : undefined}
+                  onDragOver={e => handleDragOver(e, idx)}
+                  onDrop={e => handleDrop(e, idx)}
+                  onDragEnd={handleDragEnd}
+                  className={`flex gap-3 items-start px-4 py-3 transition ${
+                    dragOverIndex === idx && dragIndex !== idx ? 'bg-honey-pale' :
+                    dragIndex === idx ? 'opacity-40' : ''
+                  }`}
+                >
+                  <div className={`text-lg select-none leading-none mt-0.5 flex-shrink-0 ${phase === 'lobby' ? 'cursor-grab active:cursor-grabbing text-sage-light' : 'text-canvas'}`}>⠿</div>
+                  <div className="w-6 h-6 rounded-full bg-sage-pale flex items-center justify-center text-xs font-bold text-sage flex-shrink-0 mt-0.5">{f.number}</div>
                   <div className="flex-1">
                     <div className="text-sm font-semibold text-sage">✓ {f.correctFlavor}</div>
                     <div className="text-xs text-wood-light mt-0.5">{f.fakeFlavors.join(', ')}</div>
@@ -169,9 +214,11 @@ export default function AdminBabyFood() {
 
         {/* Settings */}
         {phase === 'lobby' && (
-          <div className="bg-white rounded-2xl shadow p-4 border border-sage-light/30">
-            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide mb-3">Game Settings</div>
-            <div className="flex items-center justify-between">
+          <div className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+            <div className="bg-sage px-5 py-3">
+              <h2 className="text-white font-semibold text-base">Game Settings</h2>
+            </div>
+            <div className="p-4 flex items-center justify-between">
               <div>
                 <div className="text-sm font-medium text-wood">Fake flavors per food</div>
                 <div className="text-xs text-sage-mid">Players pick from {fakeFlavorsCount + 1} options (1 correct + {fakeFlavorsCount} fake)</div>
@@ -197,9 +244,11 @@ export default function AdminBabyFood() {
 
         {/* Add food form */}
         {phase === 'lobby' && (
-          <form onSubmit={addFood} className="bg-white rounded-2xl shadow p-4 border border-sage-light/30 space-y-3">
-            <div className="text-xs font-semibold text-wood-mid uppercase tracking-wide">Add Baby Food #{foods.length + 1}</div>
-
+          <form onSubmit={addFood} className="bg-white rounded-2xl shadow border border-sage-light/30 overflow-hidden">
+            <div className="bg-sage px-5 py-3">
+              <h2 className="text-white font-semibold text-base">Add Baby Food <span className="font-normal text-white/70 text-sm">#{foods.length + 1}</span></h2>
+            </div>
+            <div className="p-4 space-y-3">
             {error && <div className="text-xs text-red-500">{error}</div>}
 
             <div>
@@ -234,6 +283,7 @@ export default function AdminBabyFood() {
             >
               Add Food
             </button>
+            </div>
           </form>
         )}
       </div>

@@ -516,6 +516,16 @@ app.delete('/admin/games/:gameId/questions/:questionId', (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/admin/games/:gameId/reorder-questions', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  const { ids } = req.body;
+  if (!Array.isArray(ids)) return res.status(400).json({ error: 'ids must be an array' });
+  const map = Object.fromEntries(game.questions.map(q => [q.id, q]));
+  game.questions = ids.map(id => map[id]).filter(Boolean);
+  saveState();
+  res.json({ ok: true });
+});
+
 // --- Baby Food endpoints ---
 
 app.get('/admin/games/:gameId/baby-foods', (req, res) => {
@@ -543,6 +553,17 @@ app.delete('/admin/games/:gameId/baby-foods/:foodId', (req, res) => {
   game.babyFoods = game.babyFoods.filter(f => f.id !== req.params.foodId);
   game.babyFoods.forEach((f, i) => { f.number = i + 1; });
   broadcastToGame(game.id, publicState(game));
+  saveState();
+  res.json({ ok: true });
+});
+
+app.post('/admin/games/:gameId/reorder-foods', (req, res) => {
+  const game = getGame(req, res); if (!game) return;
+  const { ids } = req.body;
+  if (!Array.isArray(ids)) return res.status(400).json({ error: 'ids must be an array' });
+  const map = Object.fromEntries(game.babyFoods.map(f => [f.id, f]));
+  game.babyFoods = ids.map(id => map[id]).filter(Boolean);
+  game.babyFoods.forEach((f, i) => { f.number = i + 1; });
   saveState();
   res.json({ ok: true });
 });
@@ -743,6 +764,17 @@ app.post('/admin/question-library', (req, res) => {
   questionLibrary.push(question);
   saveState();
   res.json({ ok: true, question });
+});
+
+app.put('/admin/question-library/:id', (req, res) => {
+  const { text, answer } = req.body;
+  if (!text?.trim() || !['mom', 'dad'].includes(answer)) return res.status(400).json({ error: 'text and answer (mom|dad) required' });
+  const q = questionLibrary.find(q => q.id === req.params.id);
+  if (!q) return res.status(404).json({ error: 'Not found' });
+  q.text = text.trim();
+  q.answer = answer;
+  saveState();
+  res.json({ ok: true });
 });
 
 app.delete('/admin/question-library/:id', (req, res) => {

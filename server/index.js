@@ -389,7 +389,7 @@ app.get('/admin/games', (req, res) => {
 
 const GAME_TITLES = {
   'price-is-right': 'Price Is Right',
-  'mom-or-dad': 'Mommy or Daddy?',
+  'mom-or-dad': 'Guess Which Parent',
   'baby-food': 'Baby Food',
 };
 

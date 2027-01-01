@@ -77,7 +77,7 @@ export default function Home() {
             >
               <div className="w-12 h-12 rounded-xl bg-sage-pale flex items-center justify-center  flex-shrink-0"><MomOrDadIcon className="w-9 h-9" /></div>
               <div>
-                <div className="font-semibold text-wood text-base">Mommy or Daddy?</div>
+                <div className="font-semibold text-wood text-base">Guess Which Parent</div>
                 <div className="text-sm text-sage-mid">Guess who</div>
                 {modGames.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-1">

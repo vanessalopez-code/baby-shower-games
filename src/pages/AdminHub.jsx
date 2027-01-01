@@ -114,7 +114,7 @@ export default function AdminHub() {
             >
               <div className="w-14 h-14 rounded-xl bg-sage-pale flex items-center justify-center  flex-shrink-0"><MomOrDadIcon className="w-10 h-10" /></div>
               <div>
-                <div className="font-semibold text-wood text-lg">Mommy or Daddy?</div>
+                <div className="font-semibold text-wood text-lg">Guess Which Parent</div>
                 <div className="text-sm text-sage-mid">Manage questions, run rounds, view scores</div>
               </div>
               <span className="ml-auto text-sage-mid">→</span>

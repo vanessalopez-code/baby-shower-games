@@ -66,43 +66,28 @@ export default function AdminHub() {
                 className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
               />
             </div>
-            {(() => {
-              const PALETTE = ['#F0D08A','#8CA88E','#EADEC9','#F9A8D4','#93C5FD','#A5F3FC','#FCA5A5','#C4B5FD','#6EE7B7','#2D362C'];
-              const Swatches = ({ value, onChange }) => (
-                <div className="flex gap-1.5 flex-wrap mt-2">
-                  {PALETTE.map(c => (
-                    <button key={c} type="button" onClick={() => onChange(c)}
-                      style={{ background: c }}
-                      className={`w-7 h-7 rounded-full border-2 transition ${value === c ? 'border-wood scale-110' : 'border-transparent hover:scale-105'}`}
-                    />
-                  ))}
-                </div>
-              );
-              return (
-                <div className="flex gap-3">
-                  <div className="flex-1">
-                    <label className="text-xs text-wood-mid block mb-1">Parent 1 Name <span className="text-wood-light">(optional)</span></label>
+            <div className="flex gap-3">
+              {[
+                { label: 'Parent 1 Name', value: momName, setValue: setMomName, color: momColor, setColor: setMomColor, ph: 'e.g. Emma' },
+                { label: 'Parent 2 Name', value: dadName, setValue: setDadName, color: dadColor, setColor: setDadColor, ph: 'e.g. Jake' },
+              ].map(({ label, value, setValue, color, setColor, ph }) => (
+                <div key={label} className="flex-1">
+                  <label className="text-xs text-wood-mid block mb-1">{label} <span className="text-wood-light">(optional)</span></label>
+                  <div className="relative flex items-center">
                     <input
-                      value={momName}
-                      onChange={e => setMomName(e.target.value)}
-                      placeholder="e.g. Emma"
-                      className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
+                      value={value}
+                      onChange={e => setValue(e.target.value)}
+                      placeholder={ph}
+                      className="w-full bg-sage-pale border border-sage-light rounded-xl pl-3 pr-10 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
                     />
-                    <Swatches value={momColor} onChange={setMomColor} />
-                  </div>
-                  <div className="flex-1">
-                    <label className="text-xs text-wood-mid block mb-1">Parent 2 Name <span className="text-wood-light">(optional)</span></label>
-                    <input
-                      value={dadName}
-                      onChange={e => setDadName(e.target.value)}
-                      placeholder="e.g. Jake"
-                      className="w-full bg-sage-pale border border-sage-light rounded-xl px-3 py-2 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-sage-light"
-                    />
-                    <Swatches value={dadColor} onChange={setDadColor} />
+                    <label className="absolute right-2.5 cursor-pointer" title="Pick color">
+                      <span className="w-5 h-5 rounded-full block border-2 border-white shadow-sm" style={{ background: color }} />
+                      <input type="color" value={color} onChange={e => setColor(e.target.value)} className="sr-only" />
+                    </label>
                   </div>
                 </div>
-              );
-            })()}
+              ))}
+            </div>
             <button
               type="submit"
               className="w-full bg-sage hover:bg-sage-mid text-white font-semibold py-2 rounded-full text-sm transition"

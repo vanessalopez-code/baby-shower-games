@@ -168,6 +168,7 @@ export default function AdminBabyFood() {
 
   const players = gameState?.participants || [];
   const submittedCount = players.filter(p => p.submitted).length;
+  const totalPlayers = players.length > 0 ? players.length : allPlayers.length;
 
   return (
     <div className="min-h-screen bg-canvas pb-10">
@@ -224,11 +225,11 @@ export default function AdminBabyFood() {
                   }`}>{phase}</span>
                   {phase === 'active' && (
                     <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-                      submittedCount === players.length && players.length > 0
+                      submittedCount === totalPlayers && totalPlayers > 0
                         ? 'bg-sage-pale text-sage border-sage-light'
                         : 'bg-honey-pale text-honey border-honey-light'
                     }`}>
-                      {submittedCount}/{players.length} submitted{submittedCount === players.length && players.length > 0 ? ' ✓' : ' — waiting'}
+                      {submittedCount}/{totalPlayers} submitted{submittedCount === totalPlayers && totalPlayers > 0 ? ' ✓' : ' — waiting'}
                     </span>
                   )}
                 </div>

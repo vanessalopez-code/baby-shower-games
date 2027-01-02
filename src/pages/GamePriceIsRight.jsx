@@ -23,9 +23,9 @@ export default function GamePriceIsRight() {
 
   const itemId = gameState?.currentItem?.id;
 
-  // Restore guess + submitted from sessionStorage so navigation doesn't reset them
+  // Restore guess + submitted from localStorage so refresh doesn't reset them
   const storageKey = itemId ? `bs_guess_${gameId}_${itemId}` : null;
-  const stored = storageKey ? (() => { try { return JSON.parse(sessionStorage.getItem(storageKey)); } catch { return null; } })() : null;
+  const stored = storageKey ? (() => { try { return JSON.parse(localStorage.getItem(storageKey)); } catch { return null; } })() : null;
 
   const [guess, setGuess] = useState(stored?.guess ?? 250);
   const [submitted, setSubmitted] = useState(stored?.submitted ?? false);
@@ -59,7 +59,7 @@ export default function GamePriceIsRight() {
     if (submitted) return;
     submitGuess(guess);
     setSubmitted(true);
-    try { sessionStorage.setItem(storageKey, JSON.stringify({ guess, submitted: true })); } catch {}
+    try { localStorage.setItem(storageKey, JSON.stringify({ guess, submitted: true })); } catch {}
   };
 
   const HomeBar = () => (

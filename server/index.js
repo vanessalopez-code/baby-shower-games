@@ -44,6 +44,7 @@ const players = new Map(); // name -> { name, avatar }
 
 function broadcastPlayers() {
   broadcastAll({ type: 'PLAYERS', players: [...players.values()] });
+  saveState();
 }
 
 // --- Shower config ---
@@ -101,6 +102,7 @@ function saveState() {
       itemLibrary,
       questionLibrary,
       babyFoodLibrary,
+      players: [...players.values()],
       games: [...games.entries()].map(([id, g]) => [id, {
         id: g.id,
         name: g.name,
@@ -111,7 +113,7 @@ function saveState() {
         gameSettings: g.gameSettings,
         questions: g.questions,
         babyFoods: g.babyFoods,
-        // gameState is runtime only — not persisted
+        gameState: g.gameState,
       }]),
     };
     writeFileSync(STATE_FILE, JSON.stringify(serialized), 'utf8');
@@ -128,12 +130,16 @@ function loadState() {
     if (Array.isArray(data.itemLibrary)) itemLibrary = data.itemLibrary;
     if (Array.isArray(data.questionLibrary)) questionLibrary = data.questionLibrary;
     if (Array.isArray(data.babyFoodLibrary)) babyFoodLibrary = data.babyFoodLibrary;
+    if (Array.isArray(data.players)) {
+      data.players.forEach(p => players.set(p.name, p));
+    }
     if (Array.isArray(data.games)) {
       data.games.forEach(([id, g]) => {
         if (g.name === 'Mommy or Daddy?') g.name = 'Guess Which Parent';
+        const savedState = g.gameState;
         games.set(id, {
           ...g,
-          gameState: {
+          gameState: savedState ?? {
             phase: 'lobby',
             participants: {},
             currentItem: null,
@@ -147,7 +153,7 @@ function loadState() {
         });
       });
     }
-    console.log(`State loaded: ${games.size} games, ${itemLibrary.length} library items`);
+    console.log(`State loaded: ${games.size} games, ${players.size} players, ${itemLibrary.length} library items`);
   } catch (e) {
     console.error('Failed to load state:', e.message);
   }

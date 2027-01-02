@@ -932,6 +932,24 @@ wss.on('connection', ws => {
       }
     }
 
+    if (msg.type === 'RENAME') {
+      const { oldName, newName, avatar } = msg;
+      if (!oldName?.trim() || !newName?.trim() || oldName === newName) return;
+      const existing = players.get(oldName);
+      players.delete(oldName);
+      players.set(newName, { name: newName, avatar: avatar || existing?.avatar || '' });
+      // Update any game participants that used the old name
+      for (const game of games.values()) {
+        const participant = game.gameState.participants?.[oldName];
+        if (participant) {
+          game.gameState.participants[newName] = { ...participant, name: newName };
+          delete game.gameState.participants[oldName];
+          if (game.status === 'active') broadcastToGame(game.id, publicState(game));
+        }
+      }
+      broadcastPlayers();
+    }
+
     if (msg.type === 'JOIN') {
       const { name, gameId, avatar } = msg;
       const game = games.get(gameId);

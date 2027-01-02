@@ -77,9 +77,15 @@ export function GameProvider({ children }) {
   }, [register]);
 
   const joinGame = useCallback((name) => {
+    const oldName = localStorage.getItem('babyShower_name');
     localStorage.setItem('babyShower_name', name);
     setPlayerName(name);
-    register(name);
+    if (oldName && oldName !== name) {
+      const av = localStorage.getItem('babyShower_avatar') ?? '';
+      wsRef.current?.send(JSON.stringify({ type: 'RENAME', oldName, newName: name, avatar: av }));
+    } else {
+      register(name);
+    }
   }, [register]);
 
   const joinGameRoom = useCallback((gameId, name) => {

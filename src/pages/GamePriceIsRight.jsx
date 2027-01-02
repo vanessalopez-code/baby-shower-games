@@ -30,15 +30,20 @@ export default function GamePriceIsRight() {
   const [guess, setGuess] = useState(stored?.guess ?? 250);
   const [submitted, setSubmitted] = useState(stored?.submitted ?? false);
 
-  // When a new item appears, clear stale storage and reset
+  // When a new item appears, restore from localStorage or reset to defaults
   const prevItemId = useRef(itemId);
   useEffect(() => {
     if (itemId && itemId !== prevItemId.current) {
       prevItemId.current = itemId;
+      const key = `bs_guess_${gameId}_${itemId}`;
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (saved) { setGuess(saved.guess); setSubmitted(saved.submitted ?? false); return; }
+      } catch {}
       setSubmitted(false);
       setGuess(250);
     }
-  }, [itemId]);
+  }, [itemId, gameId]);
 
   useEffect(() => {
     if (gameState?.phase !== 'active' || !gameState?.currentItem?.endTime) {

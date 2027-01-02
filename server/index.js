@@ -461,6 +461,18 @@ app.post('/admin/games/:gameId/settings', (req, res) => {
   if (globalTimer !== undefined) game.gameSettings.globalTimer = Number(globalTimer);
   if (maxPrice !== undefined) game.gameSettings.maxPrice = Number(maxPrice);
   if (fakeFlavorsCount !== undefined) game.gameSettings.fakeFlavorsCount = Math.min(5, Math.max(1, Number(fakeFlavorsCount)));
+  // If switching to auto mid-round, start the countdown from now
+  if (game.gameSettings.timerMode === 'auto' && game.gameState.phase === 'active') {
+    const secs = game.gameSettings.globalTimer;
+    if (game.gameState.currentItem && !game.gameState.currentItem.endTime) {
+      game.gameState.currentItem.endTime = Date.now() + secs * 1000;
+      game.gameState.currentItem.timer = secs;
+    }
+    if (game.gameState.currentQuestion && !game.gameState.currentQuestion.endTime) {
+      game.gameState.currentQuestion.endTime = Date.now() + secs * 1000;
+      game.gameState.currentQuestion.timer = secs;
+    }
+  }
   broadcastToGame(game.id, publicState(game));
   saveState();
   res.json({ ok: true, gameSettings: game.gameSettings });
